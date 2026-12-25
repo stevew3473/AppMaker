@@ -36,9 +36,9 @@ Three starting databases are in the zip: **Empty** for your own application,
 - [Report layout guide](LAYOUT_GUIDE.md)
 - [Software by others in AppMaker](THIRD_PARTY_NOTICES.md)
 
-## Copyright and warranty
+## Terms of use
 
-© West Heaven Solutions. AppMaker is provided "as is", without warranty of any
-kind, express or implied. The packages by others keep their own licences.
+There is no fee for AppMaker at this time, and anybody may use it. It is provided
+"as is", without warranty of any kind. The full text is in [LICENSE.md](LICENSE.md).
 
-<http://www.westheaven.com>
+© West Heaven Solutions, <http://www.westheaven.com>
