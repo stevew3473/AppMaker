@@ -524,18 +524,43 @@ Read the release notes of the new version first. They say whether the database
 needs a script; run it as system with Tools ▾ → **Create Or Run Scripts**.
 
 1. Make the backups of part 7, and choose a time when nobody works.
-2. Run your names block of part 2 with the new zip, then:
+2. Run your names block of part 2 with the new zip, then this block as a whole. It
+   stops at the first error, and puts the old version back if the change fails:
 
    ```powershell
-   Import-Module WebAdministration
-   Unblock-File $zip
-   Expand-Archive $zip $unpacked
-   Stop-WebAppPool AppMaker; Stop-WebAppPool AppMakerReports
-   Start-Sleep 10
-   Rename-Item "$root\app" app-old
-   Rename-Item "$root\reports" reports-old
-   Move-Item "$unpacked\app", "$unpacked\reports" $root
-   Start-WebAppPool AppMaker; Start-WebAppPool AppMakerReports
+   & {
+       $ErrorActionPreference = 'Stop'
+       Import-Module WebAdministration
+       $folders = 'app', 'reports'
+       foreach ($f in $folders) {
+           if (Test-Path "$root\$f-old") { throw "$root\$f-old is still there from an earlier upgrade. Delete it first if you no longer need it." }
+       }
+       if (Test-Path $unpacked) { Remove-Item $unpacked -Recurse -Force }
+       Unblock-File $zip
+       Expand-Archive $zip $unpacked
+       foreach ($f in $folders) {
+           if (-not (Test-Path "$unpacked\$f")) { throw "There is no folder $f in the zip." }
+       }
+       try {
+           foreach ($s in $sites) {
+               if ((Get-WebAppPoolState $s.Name).Value -ne 'Stopped') { Stop-WebAppPool $s.Name }
+           }
+           Start-Sleep 10
+           foreach ($f in $folders) { Rename-Item "$root\$f" "$f-old" }
+           foreach ($f in $folders) { Move-Item "$unpacked\$f" $root }
+           'The new version is in place.'
+       } catch {
+           foreach ($f in $folders) {
+               if (Test-Path "$root\$f-old") {
+                   if (Test-Path "$root\$f") { Remove-Item "$root\$f" -Recurse -Force }
+                   Rename-Item "$root\$f-old" $f
+               }
+           }
+           throw "The upgrade failed; the old version is back. $_"
+       } finally {
+           foreach ($s in $sites) { Start-WebAppPool $s.Name }
+       }
+   }
    ```
 
 3. Do the checks of parts 5 and 6. If something is wrong, stop the pools, rename
