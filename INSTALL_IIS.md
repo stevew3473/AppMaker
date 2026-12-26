@@ -5,7 +5,8 @@ Certificates, addresses, firewalls and backups are your own choice.
 
 **You need** Windows Server 2019 or newer with IIS and the .NET 10 **Hosting Bundle**,
 and a database with AppMaker's tables: see step 2 of [INSTALL.md](INSTALL.md). AppMaker
-runs on Windows only, whichever database you use.
+runs on Windows only, whichever database you use. If the Hosting Bundle was installed
+before IIS, run its installer again and choose *Repair*.
 
 ## Folders
 

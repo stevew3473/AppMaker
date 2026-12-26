@@ -13,8 +13,9 @@ newer.
 
 Install two things from Microsoft:
 
-- the **ASP.NET Core Runtime 10** for Windows **x64**, from
-  <https://dotnet.microsoft.com/download/dotnet/10.0>;
+- the .NET 10 **Hosting Bundle**, from <https://dotnet.microsoft.com/download/dotnet/10.0>.
+  On that page, find *ASP.NET Core Runtime 10*, and in the row *Windows* choose
+  **Hosting Bundle**. (The *x64* download next to it is not enough by itself.)
 - a **64-bit Access database driver**. 64-bit Microsoft Office already has it.
   Otherwise install the free *Microsoft 365 Access Runtime*, 64-bit. (With 32-bit
   Office on the computer, the 64-bit driver usually cannot be added.)
