@@ -20,14 +20,16 @@ that GitHub adds there contain only these pages, not the program.)
 
 | You want | Follow |
 |---|---|
-| To try it, or use it alone on one computer | [INSTALL_SINGLE_USER.md](INSTALL_SINGLE_USER.md) |
-| A server for several people | [INSTALL_IIS.md](INSTALL_IIS.md) |
+| To try it on your own computer | Step 1 of [INSTALL.md](INSTALL.md) |
+| To use it with your own database | Step 2 of [INSTALL.md](INSTALL.md) |
+| To put it on a web server | [INSTALL_IIS.md](INSTALL_IIS.md) |
 
-You need 64-bit Windows 10 or 11, or Windows Server 2019 or newer, and .NET 10
-from Microsoft. The instructions say exactly what to install.
+AppMaker is a Windows program. You need 64-bit Windows 10 or 11, or Windows Server
+2019 or newer, and .NET 10 from Microsoft.
 
-Three starting databases are in the zip: **Empty** for your own application,
-**HelpDesk**, a ready help desk application, and **Sample1**, with examples.
+Three Access databases are in the zip, ready to open: **Help Desk**, a ready
+application, **Northwind Sample**, with examples, and **Empty**, to begin your own.
+Each also comes as a script for SQL Server, MySQL and Access.
 
 ## More to read
 

@@ -157,7 +157,11 @@ code. Each setup replaces the one before it, together with its recovery codes, s
 delete the old account in the app. Deleting an account only in the app does not
 turn anything off here: your recovery codes still let you in.
 
-*For the administrator.* Signed in as system, click your name and choose **User
+*For the administrator: a new user.* Add the user on the **Users** screen and leave the
+password empty. Then make a setup code, as below, and give it to them; they choose
+their own password with it. Nothing has to be typed on the server.
+
+Signed in as system, click your name and choose **User
 Authenticators**. It lists every user and whether they have an authenticator.
 **New setup code** makes a code for a new user, or for somebody who lost
 everything. Tell it to them in person or by phone, never in the same message as
@@ -212,7 +216,8 @@ folder, run
 WhWorkFlow.Api.exe --setup-code system
 ```
 
-It prints a setup code to use on the login screen. It uses the same settings as
+It prints a setup code to use on the login screen. The code is like a password:
+use it at once, and do not mail it or paste it in a chat. The command uses the same settings as
 the server, so the same database. The same command helps when the system user
 has lost everything, and it works for any User Id. To change only a password, run
 `WhWorkFlow.Api.exe --set-password system` and type the new password twice.
@@ -264,8 +269,10 @@ the key itself when it starts for the first time and keeps it in the file
 `whauth.key` in the `site` folder (without a site folder, in its own program
 folder). There is nothing to set up, but the server's account must be allowed to
 write in that folder; if it is not, the server's log says so. Keep the file private, as
-you would a password: anyone who has it could sign in as any user. **Keep a
-backup of it:** the authenticators are encrypted with this key. With a new key
+you would a password: anyone who has it could sign in as any user. **Keep one
+copy of it** in a safe place, not together with the backups of the database. The
+key never changes by itself, so one copy is enough. The authenticators are
+encrypted with it: with a new key, data and passwords are still good, but
 everybody has to sign in again and needs a new setup code, starting with the
 system user (`--setup-code system`).
 To choose the key yourself, set `Auth:Secret` in the server's
