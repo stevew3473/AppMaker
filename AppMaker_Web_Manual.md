@@ -260,8 +260,10 @@ database with a script everybody needs a new setup code. The system user who run
 such a script keeps their own.
 
 **The sign-in key.** The server signs each sign-in with a private key. It makes
-the key itself the first time it runs and keeps it in the file `whauth.key` in
-the `site` folder (without a site folder, in its own program folder). There is nothing to set up. Keep the file private, as
+the key itself when it starts for the first time and keeps it in the file
+`whauth.key` in the `site` folder (without a site folder, in its own program
+folder). There is nothing to set up, but the server's account must be allowed to
+write in that folder; if it is not, the server's log says so. Keep the file private, as
 you would a password: anyone who has it could sign in as any user. **Keep a
 backup of it:** the authenticators are encrypted with this key. With a new key
 everybody has to sign in again and needs a new setup code, starting with the
