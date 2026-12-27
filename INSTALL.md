@@ -11,11 +11,12 @@ newer.
 
 ## 1. Try it
 
-Install two things from Microsoft:
+Install these from Microsoft:
 
-- the .NET 10 **Hosting Bundle**, from <https://dotnet.microsoft.com/download/dotnet/10.0>.
-  On that page, find *ASP.NET Core Runtime 10*, and in the row *Windows* choose
-  **Hosting Bundle**. (The *x64* download next to it is not enough by itself.)
+- the **.NET Runtime 10** and the **ASP.NET Core Runtime 10**, both for Windows **x64**,
+  from <https://dotnet.microsoft.com/download/dotnet/10.0>. They are two downloads, each
+  under its own heading, and you need both. (The Hosting Bundle for a web server has
+  both in one, and so has the SDK.)
 - a **64-bit Access database driver**. 64-bit Microsoft Office already has it.
   Otherwise install the free *Microsoft 365 Access Runtime*, 64-bit. (With 32-bit
   Office on the computer, the 64-bit driver usually cannot be added.)
