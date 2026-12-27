@@ -1,21 +1,34 @@
 # Release notes
 
+## 5.1.0.1441
+
+- **HelpDesk comes with its starting data.** The lists of the HelpDesk database, such as statuses, priorities and activity rates, are filled in, in the Access database and in the three scripts. A rate's description must now be filled in. Databases that you already use are not changed.
+- **Fixed: long ticket titles in the reports.** In the Activity Detail Report, a long title no longer pushes the preview off the page: the rest of it goes on its own lines, across the full width. The Ticket Budget Report no longer stops with an error when a ticket is longer than a page.
+- **Fixed: a check box in a list** goes back when its change could not be saved, and a message says why.
+- **Fixed: sorting, grouping and filtering** on a text field that picks from a numbered list, such as a contact's Manager, no longer gives an error.
+- **Fixed (MS Access):** sorting on some pick columns, such as Pick Group, showed the column blank.
+- **Changed: columns in pick lists** are no longer as wide as their longest text. They follow **Show Characters**, or **Grid Width** when **Override Grid Width** is ticked. Hold the mouse over a shortened text to read all of it.
+- **Changed: sorting on long text.** A memo shown as ordinary text (**Type Text**) sorts correctly on every page. Other memo, HTML and picture fields can no longer be sorted.
+- **Changed: the question before a delete** names what you are deleting, and looks the same in a list and in an edit window.
+- **Changed:** the login page opens with the cursor in the **User** box, and the **Filter** window marks the field of the preview row.
+- **Upgrading from an earlier 5.1 version:** the database needs no script. Replace the `reports` folder too, if you use the reports. See *Upgrading* in [INSTALL.md](INSTALL.md#upgrading), or on a server in [INSTALL_IIS.md](INSTALL_IIS.md#upgrading).
+
+File: `AppMaker_5.1.0.1441.zip` (40.8 MB)
+
+SHA-256: `A273659DC93AEE929888C8F320C89A764616B3A520F9A6A3F90CD2902E7EECDE`
+
+To check your download, run this in PowerShell and compare the number:
+
+```powershell
+(Get-FileHash .\AppMaker_5.1.0.1441.zip).Hash
+```
+
 ## 5.1.0.1426
 
 - **New: names for browsers.** When you approve a browser on the login page, you can give it a name, such as *Office PC*. **My Browsers** shows the names, and its **Name** button adds or changes one. This helps when all your computers show the same address.
 - **Try AppMaker.cmd also checks for the Access database driver.** It lists the three things that AppMaker needs from Microsoft, says which are missing, and offers to open only those download pages. Microsoft Office is not needed: the free Microsoft 365 Access Runtime (64-bit) has the driver.
 - **Changed:** when a database driver is missing, the password and setup code commands say so in plain words.
 - **Upgrading from an earlier 5.1 version:** the database needs no script. See *Upgrading* in [INSTALL.md](INSTALL.md#upgrading), or on a server in [INSTALL_IIS.md](INSTALL_IIS.md#upgrading).
-
-File: `AppMaker_5.1.0.1426.zip` (40.7 MB)
-
-SHA-256: `BCE43B2D907E22B0FDABA076D496F7C53C12CC9FD4E7889F48753D140CE73F25`
-
-To check your download, run this in PowerShell and compare the number:
-
-```powershell
-(Get-FileHash .\AppMaker_5.1.0.1426.zip).Hash
-```
 
 ## 5.1.0.1424
 

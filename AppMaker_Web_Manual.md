@@ -436,7 +436,11 @@ The grid is the heart of the application. The toolbar above it offers:
 ### Working with rows
 
 * **Sort** — click a column heading; click again to reverse. The default order
-  is the catalog SQL's own `ORDER BY`.
+  is the catalog SQL's own `ORDER BY`. Memo, HTML and picture (or other
+  binary) fields cannot be sorted: their headings do nothing when clicked, and
+  they are not in the Sort list of **View Summary...**. You can still filter on
+  memo text. A memo with the cell format **Type Text** is ordinary text and does
+  sort.
 * **Filter per column** — the filter row under the column headings filters
   individual columns. The small button beside each box chooses the
   comparison: **=** *Equals*, **>=** *Left Partial* (begins with) or **%**
@@ -458,8 +462,9 @@ The grid is the heart of the application. The toolbar above it offers:
   MySQL, and CSV, Excel and print use the same filters as the grid.
 * **The Filter window** — **Filter...** opens a window with one line per
   condition: column, comparison, value. A row must meet all of them. Columns
-  that are not in the grid are marked *(not in grid)*. Besides the comparisons
-  of the filter row it offers:
+  that are not in the grid are marked *(not in grid)*, and the field of the
+  auto-preview row *(preview row)*. Besides the comparisons of the filter row
+  it offers:
 
   | Column | Extra comparisons |
   |---|---|
@@ -1180,7 +1185,7 @@ The settings available in the web edition are:
 | **Field Prompt** | The label on the edit screen (defaults from the name). |
 | **Short Prompt** | The column heading in grids (defaults from the name). |
 | **Show Characters** | Width of the box in characters. On the edit screen there is no maximum: a box ends at the edge of its row, so a very long field fills the row and stretches with the dialog. At the dialog's opening size a row shows about 109 characters. Build gives a new text field its Max Chars, unless the dictionary has a size for that column; a size already stored is never changed. When blank, the edit screen uses a size for the type of field: Max Chars, up to 60, for text (60 when there is no Max Chars, as in a calculated column), and 13 for a number, currency or colour. A field with a pick list that has a Link Replace Column shows that column, so when its own Show Characters is blank it takes the size of the replace column: that column's Show Characters, else its Max Chars, else the usual width of its type (up to 60). Grids and edit screens both do this. A memo or HTML field always has the full width; its height comes from **Rows** in the cell format. |
-| **Grid Width + Override Grid Width** | Separate, wider/narrower width for the grid column: with Override Grid Width ticked, the column is exactly Grid Width characters wide. Without it the grid sizes the column itself: numbers, currency, dates, times, check boxes, colours and pictures get a narrow width for their type (or Show Characters, when set), and text columns share the rest of the grid's width in proportion to their Show Characters (else their Max Chars). A column is never narrower than its heading. |
+| **Grid Width + Override Grid Width** | Separate, wider/narrower width for the grid column: with Override Grid Width ticked, the column is exactly Grid Width characters wide. Without it the grid sizes the column itself: numbers, currency, dates, times, check boxes, colours and pictures get a narrow width for their type (or Show Characters, when set), and text columns share the rest of the grid's width in proportion to their Show Characters (else their Max Chars). A column is never narrower than its heading. In the popup of a pick list, a text column is at most Grid Width characters wide when Override Grid Width is ticked, else at most Show Characters, else 50 (or its Max Chars when that is less). |
 | **Buddy** | Draw the field on the same line as the previous field (e.g. City / Region / Postal). A line holds up to 4 fields. They share its width by their Show Characters, and a very long field does not squeeze the others: each gets the size it needs or an equal share, whichever is smaller. |
 | **Align Right** | Draw the field box on the right side of the edit screen. Prompt/text alignment inside the box follows the data type (numeric right, text left) independently. |
 | **Skip Lines Before** | Forces blank rows before the field, and breaks a buddy group. |
@@ -1301,6 +1306,10 @@ Drop-downs are served **from the server, paged** — a pick backed by a
   for another row; while a search still matches too many rows the popup
   says how many and shows only the current row (see "The `-- @NOPAGING`
   marker");
+* **text columns are at most Show Characters wide**, or Grid Width when
+  Override Grid Width is ticked on the pick's catalog detail. Longer text ends
+  in "…"; hold the mouse over it to read all of it, or drag the corner of the
+  popup to make the columns wider;
 * opens only from the **down-arrow button** or the **ArrowDown key** — clicking
   in the field does not open it;
 * **stays open through paging and column sorting** — page next/prev, go-to-page
@@ -1393,7 +1402,7 @@ Cell formats format individual fields for display and data entry
 | **Input Mask** | Typing format for **text table fields** — see *Text input masks* below. Using the text tokens on numeric or date fields causes database errors. |
 | **Type Currency / Date Time / Time / HTML / Color / Password** | Field behaviour switches: currency text, drop-down calendar, time editor, HTML rich-text editor, colour picker, masked password. |
 | **Type Blob / Image / Image Link / File Link / Folder Link** | What a stored file or a path is: a document, a picture, or a link to a picture, a file or a folder. |
-| **Type Text** | Shows a memo as ordinary text: one line on the edit screen, as wide as **Show Characters**, and a normal text column in the grid (no preview row). For text and memo fields only. Run **Build Catalog Details** after attaching the format; on any other type of field, Build removes the format. Line breaks already in the data are kept: only the first line shows, and the grid opens the edit screen for such a value. |
+| **Type Text** | Shows a memo as ordinary text: one line on the edit screen, as wide as **Show Characters**, and a normal text column in the grid (no preview row), which can be sorted. It sorts on the characters it shows: the first **Show Characters** of the text, at most 255 (50 when Show Characters is blank). For text and memo fields only. Run **Build Catalog Details** after attaching the format; on any other type of field, Build removes the format. Line breaks already in the data are kept: only the first line shows, and the grid opens the edit screen for such a value. |
 | **Rows** | Height in lines on the edit screen. For a memo it replaces the generator's **Memo Rows**; for HTML it sets the height of the text area; for a picture or picture link it is the greatest height (a small picture stays small). Blank keeps the usual height. The highest value used is 30. |
 | **Numeric Spin + Spin Increment** | Up/down spinner buttons on the edit screen, stepping by the increment (default 1; fractional increments such as 0.01 are supported — the increment must suit the field's column: a whole-number column rejects fractional steps at save). **Honoured strictly:** the spinner appears only when the cell format has **Numeric Spin** set — the browser's native spinner is suppressed on every other numeric field, so the buttons never appear uninvited. All spinners render as the same small up/down button pair beside the field (grid inline editors keep the compact native spinner). |
 | **Numeric Decimals** | Decimal places. |
