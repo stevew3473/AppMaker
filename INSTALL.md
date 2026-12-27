@@ -18,8 +18,10 @@ Install these from Microsoft:
   under its own heading, and you need both. (The Hosting Bundle for a web server has
   both in one, and so has the SDK.)
 - a **64-bit Access database driver**. 64-bit Microsoft Office already has it.
-  Otherwise install the free *Microsoft 365 Access Runtime*, 64-bit. (With 32-bit
-  Office on the computer, the 64-bit driver usually cannot be added.)
+  Otherwise install the free
+  [Microsoft 365 Access Runtime](https://support.microsoft.com/office/185c5a32-8ba9-491e-ac76-91cbe3ea09c9),
+  64-bit. (With 32-bit Office on the computer, the 64-bit driver usually cannot be
+  added.)
 
 Then:
 

@@ -100,13 +100,16 @@ On a computer that only you use, tick **Approve this browser for** on the login
 screen and pick 30 or 90 days: you then stay signed in there for that long, also
 after closing the browser. If you log out, your password alone gets you back in
 until the approval ends; no code from your phone is asked. An approval counts for
-one person in one browser on one computer. The server works out who you
+one person in one browser on one computer. You can give the browser a name there, such
+as *Office PC*, to know it again later under **My Browsers**. The server works out who you
 are from the signed sign-in, never from a name the browser sends.
 
 **My Browsers.** Click your name in the top bar and choose **My Browsers** to
 see every browser that is signed in as you, when it was last used and when its
 sign-in ends. **Remove** ends a sign-in and its approval at once, for example
-for a computer you no longer use; reports opened from it end too. **Log out**
+for a computer you no longer use; reports opened from it end too. **Name** gives a
+browser a name, such as *Office PC*. That helps because computers in one office often
+show the same address. The browser keeps its name for later sign-ins. **Log out**
 ends the sign-in of the browser you are using, but keeps its approval; the list
 then shows it as *approved, signed out*. Changing your password or setting up a
 new authenticator with a setup code ends all your approvals. The system user can tick **Show
