@@ -1,5 +1,24 @@
 # Release notes
 
+## 5.1.0.1444
+
+- **New: edit in the grid from cell to cell with the keyboard**, like a spreadsheet. **Enter** saves and goes one row down, **Shift+Enter** one row up, **Tab** and **Shift+Tab** to the next or previous cell, **Ctrl+Enter** saves and closes the cell, and **Esc** closes it without saving. The arrow keys go up and down in text and number cells.
+- **New: pick lists work without a mouse.** The arrow and page keys move through the whole list, **Enter** or the space bar picks the row, **Tab** goes through the page buttons, and **Esc** closes the list and goes back to the field.
+- **New: HTML text prints with its formatting.** In the PDF of an edit screen or a list, and in the preview row, you now also get tables, pictures placed in the text, numbered and check lists, quotes, code blocks, alignment and colors. The manual lists the few things that print more simply than on the screen.
+- **Fixed: pasting a table into HTML text** keeps each heading in its own cell. Tables that are already saved are not changed.
+- **Fixed: the preview of the Ticket Budget Report** keeps the paragraphs of the ticket text and the comments.
+- **Upgrading from an earlier 5.1 version:** the database needs no script. Replace the `reports` folder too, if you use the reports. See *Upgrading* in [INSTALL.md](INSTALL.md#upgrading), or on a server in [INSTALL_IIS.md](INSTALL_IIS.md#upgrading).
+
+File: `AppMaker_5.1.0.1444.zip` (40.8 MB)
+
+SHA-256: `C2A0431FBAFE25E8558362D57AA08667AFC33EAE8E1020024DD938FC9F1E5FD9`
+
+To check your download, run this in PowerShell and compare the number:
+
+```powershell
+(Get-FileHash .\AppMaker_5.1.0.1444.zip).Hash
+```
+
 ## 5.1.0.1441
 
 - **HelpDesk comes with its starting data.** The lists of the HelpDesk database, such as statuses, priorities and activity rates, are filled in, in the Access database and in the three scripts. A rate's description must now be filled in. Databases that you already use are not changed.
@@ -12,16 +31,6 @@
 - **Changed: the question before a delete** names what you are deleting, and looks the same in a list and in an edit window.
 - **Changed:** the login page opens with the cursor in the **User** box, and the **Filter** window marks the field of the preview row.
 - **Upgrading from an earlier 5.1 version:** the database needs no script. Replace the `reports` folder too, if you use the reports. See *Upgrading* in [INSTALL.md](INSTALL.md#upgrading), or on a server in [INSTALL_IIS.md](INSTALL_IIS.md#upgrading).
-
-File: `AppMaker_5.1.0.1441.zip` (40.8 MB)
-
-SHA-256: `A273659DC93AEE929888C8F320C89A764616B3A520F9A6A3F90CD2902E7EECDE`
-
-To check your download, run this in PowerShell and compare the number:
-
-```powershell
-(Get-FileHash .\AppMaker_5.1.0.1441.zip).Hash
-```
 
 ## 5.1.0.1426
 

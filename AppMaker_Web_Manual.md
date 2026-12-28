@@ -482,8 +482,24 @@ The grid is the heart of the application. The toolbar above it offers:
   on such a column are fast on a large table. *Contains* never uses an index.
   Any column can be used, with or without the mark.
 * **Inline editing** — click a cell once to edit it in place (where the field
-  settings and the generator allow). Press **Enter** or **Tab** to commit,
-  **Esc** to cancel. Clicking another cell commits the edit.
+  settings and the generator allow). Clicking another cell saves the edit.
+  The keyboard goes from cell to cell, like a spreadsheet:
+
+  | Key | What it does |
+  |---|---|
+  | **Enter** | Saves and opens the same column one row down, with the value selected: typing replaces it |
+  | **Shift+Enter** | The same, one row up |
+  | **Down** / **Up** | The same as Enter and Shift+Enter, in text and number cells |
+  | **Tab** / **Shift+Tab** | Saves and opens the next or previous cell; after the last cell of a row, the next row |
+  | **Ctrl+Enter** | Saves and closes the cell |
+  | **Esc** | Closes the cell without saving |
+
+  Cells that cannot be edited are skipped, and so are check boxes. On the last
+  row of the page Enter saves and closes the cell. A value that is refused
+  keeps you in, or brings you back to, its cell, with the reason below it. In a
+  column with spin buttons Down and Up change the number, and in a pick list
+  Down opens the list; use Enter to go on. After a row is picked from an open
+  list, the cell is saved and closed.
 * **Date cells** keep the value text visible beside the same calendar button
   used in edit screens; click anywhere on that button to open the picker.
   Double-clicking the cell opens the full edit screen and cancels a pending
@@ -1221,7 +1237,8 @@ and in the filter boxes.
 A pick catalog turns a coded field into a friendly drop-down. Two numbers
 define it, counted **from 1** across the pick SQL's columns:
 
-* **Link Column** — the column whose value is **stored** in the record.
+* **Link Column** — the column whose value is **stored** in the record. Blank
+  or 0 means the first column.
 * **Link Replace Column** — the column whose value is **displayed** (never
   stored). Optional: with no replacement column the link value itself is
   displayed.
@@ -1317,10 +1334,26 @@ Drop-downs are served **from the server, paged** — a pick backed by a
 * **✕ close / Esc** close the popup and put focus back in the field, leaving
   edit mode open with the current text (browse the list, decline, type your
   own value — nothing is committed);
-* a **click outside** (or Tab) closes the popup and commits/resolves the
+* a **click outside** closes the popup and commits/resolves the
   current text — when validation is enforced, unresolved text is rejected at
   save (see *Enforce Validation* above);
-* selection is one click (Enter selects the highlighted row).
+* selection is one click, or by keyboard (see below). In an edit screen the
+  cursor then goes back to the field, so Tab continues from there.
+
+#### Keys in the pick list
+
+The whole list works without a mouse. The cursor stays in the search box while
+the arrow keys move the highlight.
+
+| Key | What it does |
+|---|---|
+| **Down arrow** in the field | Opens the list |
+| **Down / Up arrow** | Moves to the next or previous row, and on to the next or previous page |
+| **Page Down / Page Up** | Next or previous page |
+| **Enter** | Picks the highlighted row |
+| **Space bar** | Picks the highlighted row once you have moved to it with the keys above. While you type a search it is a space. |
+| **Tab / Shift+Tab** | Goes through the search box, the page buttons, the page box and **close**. Enter or the space bar presses a button. Tab on **close** leaves the list and goes to the next field. |
+| **Esc** | Closes the list and goes back to the field; nothing is picked |
 
 #### Type-ahead (popup closed)
 
@@ -1874,6 +1907,21 @@ limits"); a limit notice prints at the end when rows are cut.
 | **CSV** (edit screen Print\Export...) | Downloads one CSV for the record's own fields and one per tab, with a shared filename prefix so they belong together. The CSV row limit applies. |
 | **Excel** (edit screen Print\Export...) | Downloads one `.xlsx` workbook: sheet 1 holds the record's own fields plus App Name, Catalog Name, record key and the configured logo; each tab becomes its own worksheet with all rows. Cells are typed: dates are real Excel dates (short date by default, no time), times are real times, and numbers and currency are numeric, so SUM and sorting work. Pick list labels are text. |
 | **Print** (edit screen Print\Export...) | A PDF of the whole record: the report header and logo, the record's fields as they are **on the screen now** (also when not saved yet), then **every tab** in order, grouped like its grid. A red notice prints in the PDF when the row limit cut the result. The PDF downloads like a file. |
+
+**How HTML text prints:** HTML fields print with their formatting in the edit
+screen PDF, in grid columns and in the preview row: headings, bold, italic,
+underline, strikethrough, sub- and superscript, sizes, colors, alignment,
+bulleted, numbered and check lists, quotes, code blocks, links, lines, tables,
+and pictures placed in the text. A PDF is not a browser, so a few things print
+more simply than they look on the screen:
+
+* A picture always stands on its own line, and is made smaller when it is wider
+  than the space it has.
+* A picture that is only linked from a website, and a video, print as a link.
+* In a table, a cell merged over several rows prints in the first of them and
+  leaves the rows below it empty. A table inside another table prints as text.
+* A table with more columns than fit across the space prints as lines of text,
+  with `|` between the columns.
 
 **Where things print:** in the server PDFs the report title lines appear in
 the header of **every** page and the logo at the top-right of the **first**
