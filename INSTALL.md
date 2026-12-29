@@ -6,14 +6,16 @@ Three steps. Do only as many as you need.
 2. **Add AppMaker to your own database:** SQL Server, MySQL or Access.
 3. **Put it on a web server**, when other people have to use it.
 
-AppMaker is a Windows program: 64-bit Windows 10 or 11, or Windows Server 2019 or
-newer.
+AppMaker is a web application that runs on a Windows computer or server. The people
+who use it only need a web browser.
+
+The computer it runs on needs 64-bit Windows 10 or 11, or Windows Server 2019 or newer.
 
 ## 1. Try it
 
 Install these from Microsoft:
 
-- the **.NET Runtime 10** and the **ASP.NET Core Runtime 10**, both for Windows **x64**,
+- the **ASP.NET Core Runtime 10** and the **.NET Runtime 10**, both for Windows **x64**,
   from <https://dotnet.microsoft.com/download/dotnet/10.0>. They are two downloads, each
   under its own heading, and you need both. (The Hosting Bundle for a web server has
   both in one, and so has the SDK.)

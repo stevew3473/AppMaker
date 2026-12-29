@@ -24,8 +24,12 @@ that GitHub adds there contain only these pages, not the program.)
 | To use it with your own database | Step 2 of [INSTALL.md](INSTALL.md) |
 | To put it on a web server | [INSTALL_IIS.md](INSTALL_IIS.md) |
 
-AppMaker is a Windows program. You need 64-bit Windows 10 or 11, or Windows Server
-2019 or newer, and .NET 10 from Microsoft.
+AppMaker is a web application that runs on a Windows computer or server. The people
+who use it only need a web browser.
+
+The computer it runs on needs 64-bit Windows 10 or 11, or Windows Server 2019 or
+newer, and .NET 10 from Microsoft. To share it from a server, use IIS, which is part
+of Windows.
 
 Three Access databases are in the zip, ready to open: **Help Desk**, a ready
 application, **Northwind Sample**, with examples, and **Empty**, to begin your own.
