@@ -35,6 +35,12 @@ Three Access databases are in the zip, ready to open: **Help Desk**, a ready
 application, **Northwind Sample**, with examples, and **Empty**, to begin your own.
 Each also comes as a script for SQL Server, MySQL and Access.
 
+## Questions and bug reports
+
+Ask, report a bug or leave a comment in the
+[AppMaker forum](https://appmaker.discourse.group). Reading needs no account; to post,
+sign up with an email address or a Google, Facebook, Apple or GitHub account.
+
 ## More to read
 
 - [Release notes](RELEASE_NOTES.md)
