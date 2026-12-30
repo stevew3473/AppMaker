@@ -74,6 +74,13 @@ So never run it on a database that has AppMaker already.
 You can also run the file with a tool of your own, such as `sqlcmd` or the `mysql`
 program.
 
+**SQL Server only: one database setting.** Screens with *Transaction Processing*,
+the Catalogs screens included, need `READ_COMMITTED_SNAPSHOT` to be on. It is off in
+a new SQL Server database. AppMaker works without it, but then every save in those
+screens is final at once and Cancel does not undo it. AppMaker never changes the
+setting: ask your database administrator, because it applies to every program that
+uses the database. The manual has the command, under *Transaction processing*.
+
 **Open your database.** Copy the folder `site-example` and name the copy `site`. In
 `site\appsettings.json`, fill in `DbKind` (`MsSql`, `MySql` or `Access`) and the same
 connection string; examples are in the file. In this file a backslash is written
@@ -116,6 +123,12 @@ The folder `site` is yours: an upgrade does not touch it. Back up two things:
 The release notes say whether the database needs anything. Make a backup, stop
 AppMaker, and replace the folders `app` and `reports` with those of the new zip. Leave
 `site` and `try` alone.
+
+**New columns and setup screens.** Some new features need new columns in the database, or a
+change to a setup screen. Your database works without them; only those features are missing.
+To add them, start the new version, sign in as `system`, choose **Tools ▾ → Create Or Run
+Scripts** and run the files for your kind of database from `databases\Upgrade`. The release
+notes name the files. A new database from the zip already has them.
 
 ## When something does not work
 

@@ -1,5 +1,39 @@
 # Release notes
 
+## 5.1.0.1513
+
+**Please read this first if you use SQL Server.** Screens with **Transaction Processing**, the Catalogs screens included, now need the database setting `READ_COMMITTED_SNAPSHOT`. It is off in a new SQL Server database. While it is off, AppMaker ignores the Transaction Processing check box: every save is final at once, and Cancel does not undo it. AppMaker never changes the setting. Ask your database administrator, because it applies to every program that uses the database. The manual has the command, under *Transaction processing*. MySQL and MS Access need no setting.
+
+- **Fixed (SQL Server): lists no longer hang** while somebody has saved, but not yet committed, changes in an open Transaction Processing screen. This is why the setting is needed. A save or delete now waits for such a change to the same record, so it is never overwritten. When the database does not answer in time, the message says what may be the cause.
+- **New: add a record from a pick list.** A pick catalog can have a **New** button that opens the edit screen of another catalog. The saved record's value goes into the field.
+- **New: Must Input If Field Set.** A field can be required only while a condition is true.
+- **New: a warning instead of a block.** When the message of a validation event starts with `WARN:`, the user is asked whether to continue.
+- **New: more ways to type values.** Two new input masks fill a value on the left, up to the length of the field: `LFB` with blanks and `LFZ` with zeros. **Type Time Text** is for times that are kept as digits in a text field, such as `0830`.
+- **Changed: the input mask `Y`** fills a number with blanks on the left, no longer with zeros. If you use it and want zeros, use `LFZ`.
+- **Changed: the dictionary.** The **Defining Catalog** alone decides where an entry's settings come from, and **Override** is no longer used. An entry without a Defining Catalog gives its settings to the next new field with that name.
+- **Changed: Build.** It ticks **Must Input** only for primary keys and for required columns without a default value. It no longer puts fields on a tab that has a sub catalog. It warns about an event command that uses a text field without quotes.
+- **Changed: edit screens.** A box is wide enough for its **Show Characters**, and **Tab** goes to a field that was enabled by what you just typed.
+- **Changed: check boxes that you cannot change** are grey in a list, and no longer react to a click.
+- **Fixed: missing records.** Exports and lists could leave out records of tables with several key fields, or with hyphens or apostrophes in the key. A grouped list could leave out records when a group column held both empty text and no value.
+- **Fixed: case-sensitive SQL Server databases.** Signing in, filters, searching in pick lists and groups ignore capital letters. Two users whose names differ only in capital letters are refused, on every database.
+- **Fixed: fixed-length text columns** (`char`, `nchar`) no longer show the blanks that the database adds at the end.
+- **Fixed: the script tool** accepts `GO` lines in a pasted script.
+- **Upgrading from an earlier 5.1 version:** make a backup first. Replace the `reports` folder too, if you use the reports. Then run two scripts for your kind of database from `databases\Upgrade`:
+  - `three_columns_…` adds the columns for the **New** button, Must Input If Field Set and Type Time Text. If you run it again, it reports an error for each column that is already there. Those errors do no harm.
+  - `dictionary_owner_…` updates the Dictionary screen.
+
+  AppMaker works without the scripts, but then without those three new features, and with the old Dictionary screen. See *Upgrading* in [INSTALL.md](INSTALL.md#upgrading), or on a server in [INSTALL_IIS.md](INSTALL_IIS.md#upgrading).
+
+File: `AppMaker_5.1.0.1513.zip` (40.7 MB)
+
+SHA-256: `FAB0C7D5B6A97AAD4E3E13094DFF4B47518E14EF2EBE1E244AC8D8A11FFC5D05`
+
+To check your download, run this in PowerShell and compare the number:
+
+```powershell
+(Get-FileHash .\AppMaker_5.1.0.1513.zip).Hash
+```
+
 ## 5.1.0.1444
 
 - **New: edit in the grid from cell to cell with the keyboard**, like a spreadsheet. **Enter** saves and goes one row down, **Shift+Enter** one row up, **Tab** and **Shift+Tab** to the next or previous cell, **Ctrl+Enter** saves and closes the cell, and **Esc** closes it without saving. The arrow keys go up and down in text and number cells.
@@ -8,16 +42,6 @@
 - **Fixed: pasting a table into HTML text** keeps each heading in its own cell. Tables that are already saved are not changed.
 - **Fixed: the preview of the Ticket Budget Report** keeps the paragraphs of the ticket text and the comments.
 - **Upgrading from an earlier 5.1 version:** the database needs no script. Replace the `reports` folder too, if you use the reports. See *Upgrading* in [INSTALL.md](INSTALL.md#upgrading), or on a server in [INSTALL_IIS.md](INSTALL_IIS.md#upgrading).
-
-File: `AppMaker_5.1.0.1444.zip` (40.8 MB)
-
-SHA-256: `C2A0431FBAFE25E8558362D57AA08667AFC33EAE8E1020024DD938FC9F1E5FD9`
-
-To check your download, run this in PowerShell and compare the number:
-
-```powershell
-(Get-FileHash .\AppMaker_5.1.0.1444.zip).Hash
-```
 
 ## 5.1.0.1441
 

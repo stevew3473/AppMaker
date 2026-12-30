@@ -506,7 +506,8 @@ The grid is the heart of the application. The toolbar above it offers:
   picker instead of leaving it hanging over the dialog.
 * **Boolean cells** toggle when you click the **checkbox itself** (a cell
   click just selects the row). A double-click on the checkbox opens the edit
-  screen with the value untouched.
+  screen with the value untouched. A box that may not be changed in the grid
+  (Display Only, No Change, No Grid Edit, Disable If ...) does not react to a click.
 * **Open the edit screen** — double-click any row (including sub-grid rows).
 * **Selection** — the leftmost checkbox column selects rows for deletion. The
   column heading checkbox selects the whole page.
@@ -681,9 +682,10 @@ prompt is required to go ahead.
 **Validation before a save is accepted:**
 
 * **Must Input** fields must not be blank (custom message via *Must Input
-  Message*).
+  Message*). The same goes for a field with **Must Input If Field Set**, while
+  its condition is true.
 * **Minimum / Maximum Value** are enforced on numeric fields.
-* **On_Validate…** events can block the save with a message
+* **On_Validate…** events can block the save with a message, or ask first
   (see [§17](#17-events-sql)).
 
 If somebody else changed the row since you loaded it, the save is refused with
@@ -726,6 +728,39 @@ until it closes. The setting is made on the main catalog only; its child
 catalogs (the tabs) follow it. The system screens (signed in as **system**)
 work the same way: switch it on for a system catalog on the system set's
 Catalogs screen.
+
+**SQL Server: one database setting is needed.** Transaction processing works
+on SQL Server only when `READ_COMMITTED_SNAPSHOT` is on in the database. With
+it, lists show the last committed values of a row that somebody is changing.
+Without it, every list that includes such a row would hang until that person
+presses OK or Cancel.
+
+* The setting is **off** in a new SQL Server database, and on in a new Azure SQL
+  Database.
+* **AppMaker never changes it.** Ask your database administrator to switch it
+  on. It applies to every program that uses the database, and it stays on until
+  somebody switches it off. The command disconnects everybody who is using the
+  database and rolls back what they have not committed:
+
+  ```sql
+  ALTER DATABASE [YourDatabase] SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE
+  ```
+
+* This shows whether it is on (1) or off (0):
+
+  ```sql
+  SELECT is_read_committed_snapshot_on FROM sys.databases WHERE database_id = DB_ID()
+  ```
+
+* **While it is off, the Transaction Processing check box is ignored**, on your own
+  catalogs and on the system screens (Catalogs included). The screens work like
+  any other: every save, tab row and build is final at once, Cancel does not undo
+  it, and **Min Rows** is not checked. Building a catalog that has the box checked
+  gives a warning.
+* AppMaker reads the setting each time a screen opens. After it is switched on,
+  refresh the page; no restart is needed.
+
+MySQL and MS Access need no setting.
 
 Everything done in the screen takes part: the record itself, the rows of its
 tabs, the screens opened from tab rows (and their tabs), pick lists, the
@@ -819,8 +854,10 @@ AppMaker:
   AutoNumbers can have gaps.
 * **Reading.** On SQL Server, prints, exports and reports outside the screen
   read without waiting for open transactions (the same as `WITH (NOLOCK)`), so
-  they can include changes that are not committed yet. MySQL and MS Access
-  never make readers wait.
+  they can include changes that are not committed yet. Lists show the last
+  committed values and do not wait. A list can still stop after 30 seconds with
+  *"The database did not answer in time"*: the query is slow, or, on SQL Server
+  without `READ_COMMITTED_SNAPSHOT`, another program holds the rows.
 * **MS Access** keeps the database file open while such a screen is open, so
   the file cannot be swapped for another one until the screens are closed.
 * Unsaved typing in the form itself is not in the database until you save; it
@@ -974,6 +1011,10 @@ joins, aggregates, unions, nested selects - and does not carry
 `-- @NOPAGING`. The build still succeeds; the warning is a heads-up that
 the grid may page it differently.
 
+The build also lists a **warning** for an event command that uses a text field
+without quotes, such as `{{whTitle}}` instead of `'{{whTitle}}'` (see
+[§6](#6-sql-variables-tokens)).
+
 ### Building the details
 
 After creating or changing a catalog's SQL, run **Tools → Build Catalog Details**
@@ -1003,31 +1044,40 @@ characters, tab page and order, primary key - always come from the table,
 and the table's rules still win: a primary key is No Change, an AutoNumber
 is Display Only, a Yes/No column is DB Zero and never Must Input.
 
-Each entry remembers its **defining catalog** (`whOrigCatalogId`) and has
-an **Override** check box (`whOrigOverride`):
+A key passes on everything except **Must Input**, **No Change** and **Display
+Only**: it has those because it is the key of its own table. The same column
+in another table is usually ordinary data (the customer number on an order),
+and can be changed there.
 
-* The first time the build meets a column name it adds an entry, defined by
-  the catalog it is building. Catalogs are built in number order, so a first
-  **Build All** gives every column the settings of the lowest-numbered
-  catalog that has it.
-* **Override off:** every build brings the entry up to date with the
-  defining catalog's detail row for that column. Change the settings there
-  and the next build carries them into the dictionary.
-* **Override on:** the entry is your own; the build leaves it alone. Use this
-  to set a default that no catalog should change.
-* The build never changes Override. It changes the defining catalog in one
-  case only: that catalog has been deleted, Override is off, and the catalog
-  being built has the column. The entry then belongs to the catalog being
-  built and takes its settings. In a **Build All** that is the
-  lowest-numbered catalog that has the column. Bringing the deleted catalog
-  back later does not move the entry back.
-* If the defining catalog still exists but no longer has the column, or no
-  catalog has the column at all, the entry stays as it is and keeps its
-  values. If the column comes back, the new detail row gets those values and
-  the next build syncs the entry again. There is nothing for you to do.
-* To link an entry to a different catalog, choose it as the defining catalog
-  and leave Override off; the next build copies that catalog's settings for
-  the column into the entry.
+Each entry has a **Defining Catalog** (`whOrigCatalogId`). It says where the
+entry's settings come from:
+
+* **Defining Catalog filled:** every build copies that catalog's settings for
+  the column into the entry. Change them there, on the catalog's detail row.
+  In the dictionary you can only read them, and choose another catalog.
+* **Defining Catalog blank:** the entry holds settings for a column to come.
+  You can enter them yourself. They wait until a catalog with the column is
+  built.
+
+What a build does with a column:
+
+| The dictionary | The build |
+|---|---|
+| has no entry | adds one, with this catalog as its Defining Catalog |
+| has an entry without a Defining Catalog | uses its settings for a new field, and makes this catalog the Defining Catalog |
+| has an entry of another catalog | uses its settings for a new field |
+| has an entry of this catalog | copies this catalog's settings into the entry |
+
+* A field the catalog already has keeps its settings. If it takes over an entry
+  without a Defining Catalog, its settings replace the ones in the entry.
+* Catalogs are built in number order, so a first **Build All** gives every
+  column the settings of the lowest-numbered catalog that has it.
+* The build clears the Defining Catalog when that catalog has been deleted, or
+  no longer has the column. The entry keeps its settings, and the next catalog
+  built with the column takes it over. A deleted catalog is cleared before the
+  build, a missing column after it.
+* To let an entry follow a different catalog, clear Defining Catalog, choose
+  the other one from the list, and build.
 
 A sub catalog number that is not a catalog of the set is used as it is,
 and the build lists a warning naming the entry so you can correct it. A
@@ -1171,6 +1221,11 @@ constants (`{{@Date}}`, `{{@Now}}`, `{{@Time}}`, `{{@BeginTime}}`) must **not**
 be quoted — on Access they are date serial numbers, on SQL Server and MySQL
 they become ready-made date literals.
 
+The same goes for fields: a **text** field needs quotes (`'{{whTitle}}'`), a
+number does not (`{{whTicket}}`). Without the quotes, what a person types
+becomes part of the SQL statement. The build lists a warning for each event
+command that uses a text field without quotes.
+
 **Token chains — `[[Field]]` as a quoted alias.** A select-list item of the
 form `'[[ButtonId]]' AS ButtonGroup` (a quoted pure token given a column name)
 is resolved specially: the value is looked up through the **referenced field's
@@ -1200,7 +1255,7 @@ The settings available in the web edition are:
 | **Field Name** | The real database column name (built, not editable). |
 | **Field Prompt** | The label on the edit screen (defaults from the name). |
 | **Short Prompt** | The column heading in grids (defaults from the name). |
-| **Show Characters** | Width of the box in characters. On the edit screen there is no maximum: a box ends at the edge of its row, so a very long field fills the row and stretches with the dialog. At the dialog's opening size a row shows about 109 characters. Build gives a new text field its Max Chars, unless the dictionary has a size for that column; a size already stored is never changed. When blank, the edit screen uses a size for the type of field: Max Chars, up to 60, for text (60 when there is no Max Chars, as in a calculated column), and 13 for a number, currency or colour. A field with a pick list that has a Link Replace Column shows that column, so when its own Show Characters is blank it takes the size of the replace column: that column's Show Characters, else its Max Chars, else the usual width of its type (up to 60). Grids and edit screens both do this. A memo or HTML field always has the full width; its height comes from **Rows** in the cell format. |
+| **Show Characters** | Width of the box in characters; the box is drawn slightly wider, so that capitals and most masks fit too. On the edit screen there is no maximum: a box ends at the edge of its row, so a very long field fills the row and stretches with the dialog. At the dialog's opening size a row shows about 106 characters. Build gives a new text field its Max Chars, unless the dictionary has a size for that column; a size already stored is never changed. When blank, the edit screen uses a size for the type of field: Max Chars, up to 60, for text (60 when there is no Max Chars, as in a calculated column), and 13 for a number, currency or colour. A field with a pick list that has a Link Replace Column shows that column, so when its own Show Characters is blank it takes the size of the replace column: that column's Show Characters, else its Max Chars, else the usual width of its type (up to 60). Grids and edit screens both do this. A memo or HTML field always has the full width; its height comes from **Rows** in the cell format. |
 | **Grid Width + Override Grid Width** | Separate, wider/narrower width for the grid column: with Override Grid Width ticked, the column is exactly Grid Width characters wide. Without it the grid sizes the column itself: numbers, currency, dates, times, check boxes, colours and pictures get a narrow width for their type (or Show Characters, when set), and text columns share the rest of the grid's width in proportion to their Show Characters (else their Max Chars). A column is never narrower than its heading. In the popup of a pick list, a text column is at most Grid Width characters wide when Override Grid Width is ticked, else at most Show Characters, else 50 (or its Max Chars when that is less). |
 | **Buddy** | Draw the field on the same line as the previous field (e.g. City / Region / Postal). A line holds up to 4 fields. They share its width by their Show Characters, and a very long field does not squeeze the others: each gets the size it needs or an equal share, whichever is smaller. |
 | **Align Right** | Draw the field box on the right side of the edit screen. Prompt/text alignment inside the box follows the data type (numeric right, text left) independently. |
@@ -1215,7 +1270,7 @@ The settings available in the web edition are:
 | **No Change** | The field may be entered only when adding a record; never modified afterwards. |
 | **Amend Only** | Advanced flag; the field is not editable in the grid. |
 | **Display Only** | The field is shown but never editable. |
-| **Must Input + Must Input Message** | The field is required; custom error text. |
+| **Must Input + Must Input Message** | The field is required; custom error text. The build ticks it for a primary key, and for a column that the database marks as required (`NOT NULL`) and that has **no default value**. It never clears a tick. |
 | **Validation Message** | Custom message when the Minimum/Maximum range fails. |
 | **Minimum / Maximum Value** | Numeric range limits; literals only (with a spin cell format the editor wraps within them). |
 | **Show In Grid / Show In Edit** | Where the field appears. |
@@ -1223,8 +1278,9 @@ The settings available in the web edition are:
 | **No Grid Edit** | Display-only in the grid but still editable in the edit screen. |
 | **Help Message** | Help for the person filling in the screen (up to 200 characters). The prompt gets a small **ⓘ**: point at it to read the message in a bubble, or click it to keep the bubble open. **F1** in the field does the same. Esc closes it. In a grid, a column heading with a **dotted underline** has a help message: point at the heading to read it, or press and hold on a touch screen. Clicking the heading still sorts. |
 | **Max Chars** | The stored column length from the database schema. The edit screen limits text fields to this length in both layouts, so overlong values are rejected before reaching the database. |
+| **Must Input If Field Set** | The field is required only while its condition is true, with the same message as Must Input. Written like *Enable If Field Set*: `Region` = required when Region has a value; `Status=2` = required when the stored code of Status is 2; with commas between several conditions, one that is true is enough. The star after the prompt comes and goes as the other fields change. A disabled field is never required. A cell edit in the grid follows the same rule: it is refused when it would leave such a field blank. A field that was already blank before does not stop an edit of another cell. |
 | **Enable If Field Set / Disable If Field Set** | Comma-separated fields that must hold values before this field enables/disables. A value test is written `Field=2` (compares the stored code, not the pick label). |
-| **DB Zero** | Runtime rule for numeric/date fields: when the user **clears** the field, the app saves **0** (numerics and booleans) or **today's date** (dates) instead of NULL. Exists for **pre-existing tables** whose column definition cannot be changed to `NOT NULL DEFAULT 0` — the app-side version of that rule. Fields left untouched still let the database's own default apply. |
+| **DB Zero** | Runtime rule for numeric/date fields: when the user **clears** the field, the app saves **0** (numerics and booleans) or **today's date** (dates) instead of NULL. Exists for **pre-existing tables** whose column definition cannot be changed to `NOT NULL DEFAULT 0` — the app-side version of that rule. Fields left untouched still let the database's own default apply. A column that is `NOT NULL` **with** a default does not need this setting: when its field is cleared, the app saves the column's default. |
 
 Numeric spin and input masks are set on the **cell format**, not on the field
 (see *Cell Formats*). A text input mask works in the edit screen, in the grid
@@ -1295,6 +1351,21 @@ entered values must exist in the list.
 
 Blank values always save (clearing a pick field is legal). A pick whose SQL
 cannot be evaluated fails open — a broken pick never blocks saving.
+
+### Add a record from a pick list
+
+**Add Catalog**, a setting of the pick catalog, puts a **New** button at the
+bottom of its list. The button opens that catalog's edit screen with a new
+record. When it is saved, its value goes into the field.
+
+* Choose a main catalog on the same table as the pick list, with the pick's
+  **Link Column** among its fields.
+* Blank means no button.
+* The button shows only for people who have the right to that catalog, and only
+  when its generator allows adding.
+* It is there on edit screens, not in grid cells or filter boxes.
+* On a screen with **Transaction Processing**, the new record belongs to the
+  screen's transaction: Cancel takes it back too.
 
 ### The pick list widget (large tables)
 
@@ -1430,12 +1501,13 @@ Cell formats format individual fields for display and data entry
 
 | Setting | Effect |
 |---|---|
-| **Format Name / Description** | Identity (e.g. `Currency`, `Percent`, `NumericNoTotals`). |
+| **Format Name / Description** | Identity (e.g. `Currency`, `Percent`, `Currency No Total`). |
 | **Format String** | Display format. Numeric fields: `,` anywhere turns on thousands separators, `-` allows negative values, `0`/`#` are interchangeable visual helpers — precision comes from **Numeric Decimals** (see *Numeric format strings*). Text fields: the display mask `@` character placeholder with literal characters (e.g. `@@@@@-@@@@` shows a ZIP as `02134-0123`); `X`/`Y` digit masks and `>` / `<` case forces are also honoured. |
 | **Input Mask** | Typing format for **text table fields** — see *Text input masks* below. Using the text tokens on numeric or date fields causes database errors. |
 | **Type Currency / Date Time / Time / HTML / Color / Password** | Field behaviour switches: currency text, drop-down calendar, time editor, HTML rich-text editor, colour picker, masked password. |
 | **Type Blob / Image / Image Link / File Link / Folder Link** | What a stored file or a path is: a document, a picture, or a link to a picture, a file or a folder. |
 | **Type Text** | Shows a memo as ordinary text: one line on the edit screen, as wide as **Show Characters**, and a normal text column in the grid (no preview row), which can be sorted. It sorts on the characters it shows: the first **Show Characters** of the text, at most 255 (50 when Show Characters is blank). For text and memo fields only. Run **Build Catalog Details** after attaching the format; on any other type of field, Build removes the format. Line breaks already in the data are kept: only the first line shows, and the grid opens the edit screen for such a value. |
+| **Type Time Text** | A time that is kept as digits in a **text field**, such as `0830`. `8`, `830`, `8:30` and `8:30 pm` can be typed; `0800`, `0830`, `0830` and `2030` are stored. One or two digits are hours. Anything that is not a time of the day, such as `2561`, is refused when the record is saved; an old value that nobody changes is left alone. Set **Format String** to `@@:@@` to show the colon, or to `@@:@@:@@` for a field of 6 digits with seconds. The **Input Mask** is not used. |
 | **Rows** | Height in lines on the edit screen. For a memo it replaces the generator's **Memo Rows**; for HTML it sets the height of the text area; for a picture or picture link it is the greatest height (a small picture stays small). Blank keeps the usual height. The highest value used is 30. |
 | **Numeric Spin + Spin Increment** | Up/down spinner buttons on the edit screen, stepping by the increment (default 1; fractional increments such as 0.01 are supported — the increment must suit the field's column: a whole-number column rejects fractional steps at save). **Honoured strictly:** the spinner appears only when the cell format has **Numeric Spin** set — the browser's native spinner is suppressed on every other numeric field, so the buttons never appear uninvited. All spinners render as the same small up/down button pair beside the field (grid inline editors keep the compact native spinner). |
 | **Numeric Decimals** | Decimal places. |
@@ -1456,7 +1528,7 @@ table field so full-length values fit.
 | Token | Effect |
 |---|---|
 | `X` | Digit; on commit right-fills `0` to the mask length (`X-XX-XXXXX` stores `13135000`). |
-| `Y` | Digit; on commit left-fills `0` (right-justified look). |
+| `Y` | Digit, typed from the right like on a calculator; on commit left-fills **blanks** to the mask length (`YYYY` stores `283` as `␣283`, where `␣` is a blank). Letters already in the value stay, but cannot be typed. |
 | `#` | Digit; **no fill** (`#####-####` stores `02134` or `021340123`). |
 | `?` | Letter (a–z, A–Z). |
 | `A` | Alphanumeric (a–z, A–Z, 0–9). |
@@ -1464,6 +1536,25 @@ table field so full-length values fit.
 | `>` | Force uppercase from here on (may appear alone). |
 | `<` | Force lowercase from here on (may appear alone). |
 | other | Literal character: always shown, the cursor skips it. |
+
+Two masks are a word instead of a pattern. They accept **any characters** and
+take their length from the field (**Max Chars** of the field), so one cell
+format serves fields of every length:
+
+| Input Mask | Effect |
+|---|---|
+| `LFB` | **L**eft **f**ill with **b**lanks: `283` is stored as `␣283` in a 4-character field, `HR` as `␣␣HR`. |
+| `LFZ` | **L**eft **f**ill with **z**eros: `283` is stored as `000283` in a 6-character field. |
+| `>LFB`, `>LFZ` | The same, and letters are forced to uppercase: `hr` is stored as `␣␣HR`. |
+
+Use `LFB` (or `Y`, when only digits may be typed) for numbers that are kept as
+text with blanks in front, so that they sort as numbers. Where the value is
+typed the fill is never typed with it: enter `283`. An emptied field stays
+empty. In a filter, `=` with `283` finds the filled value, and `>=` (begins
+with) does not count the fill: `28` finds `28` and `283`, but not `1283`.
+
+Choose `>LFB` or `>LFZ` for codes that may hold letters, unless lowercase codes
+are wanted: a case-sensitive database treats `hr` and `HR` as two codes.
 
 Examples: Canadian postal code `>?#? #?#` (typing `m5w1e6` shows
 `M5W 1E6` and stores `M5W1E6`), US ZIP `#####-####`, US SSN `###-##-####`,
@@ -1476,7 +1567,7 @@ mask. For text fields use `@` as the placeholder (`@@@@@-@@@@` displays the
 ZIP dash; `@@@ @@@` displays the postal space) — a `#` in a format string
 means a *numeric* digit, not a text slot. `>` / `<` also work in format
 strings. On masked **pick** fields the pick widget accepts digit masks
-(`X`/`Y`) for typing and the pick list's own columns display through their
+(`X`/`Y`) and the two fill masks (`LFB`/`LFZ`) for typing and the pick list's own columns display through their
 cell formats; letter-mask picks are not yet supported.
 
 **Coming from the old Windows program.** It used the Input Mask for
@@ -1744,7 +1835,16 @@ page).
 | **Page** | Page number, starting contiguously at 1. |
 | **Name** | Caption on the tab; may use `{Field}` tokens. |
 | **Sub Catalog** | A Sub catalog whose grid fills the tab page — the one-to-many relationship. |
-| **Last Field On Page** | The last field drawn on the page (used by the layout generation). |
+| **Last Field On Page** | The last field drawn on the page. **Build Catalog Details** puts the fields after it on the next page. |
+
+**Build Catalog Details** decides which page each field is on. It takes the
+columns in the order of the catalog's SQL statement and goes to the next page
+after the **Last Field On Page**, or when a page is full. A page with a sub
+catalog shows only its grid, so Build skips it: the fields go on to the next page
+without one. This lets you put a page with more fields after the grids. To
+choose the order of the fields, name the columns in the SQL statement instead of
+using `SELECT *`; a page or order typed on a detail row is replaced by the next
+Build.
 
 Sub-catalog grids are full grids: paging, sorting, per-column filters, inline
 editing and printing all work, scoped to the parent row by the `{Field}`
@@ -2025,6 +2125,26 @@ No row / blank = the change is allowed. An `INSERT`, `UPDATE` or `DELETE`
 command runs as a side effect; if one **fails**, the database error is
 returned as the blocking message, so a cleanup script cannot fail silently.
 
+**A warning instead of a block.** Start the message with `WARN:` and the user
+is asked whether to continue. **Yes** saves or deletes the record; **No**
+changes nothing, and an edit screen stays open. It works in all three
+validation events:
+
+```sql
+SELECT 'WARN: This ticket is Closed. It will be opened again.'
+FROM whTicketQ
+WHERE whTicket = {{whTicket}}
+  AND {{{whTicketStatusId}}} = 2
+  AND {{whTicketStatusId}} <> 2
+```
+
+* `WARN:` itself is not shown, and capital letters do not matter.
+* With several warnings, each one is asked in turn. A message without `WARN:`
+  still blocks, whatever was answered before.
+* After a Yes the event runs again from the start, so put a warning in a
+  command of its own, not after an `INSERT`, `UPDATE` or `DELETE` in the same
+  command. Commands with a warning run before the ones that change data.
+
 `On_ValidateDelete` is the hook for related rows. It runs before the parent
 delete, in both the edit screen and the grid. There are two ways to use it:
 
@@ -2213,7 +2333,7 @@ collects the administrative actions:
   name and page, collections, toolbars, cell formats, form generators and
   format rows by their names, events by command name, tools by description,
   reports by list name and report id, and dictionary entries by column
-  name (an entry keeps its defining catalog number and Override). The toolbar buttons and collection
+  name (an entry keeps its Defining Catalog number). The toolbar buttons and collection
   lines are pointed at this database's own tools and events.
 
   The import runs as **one transaction**: if anything fails, nothing is
@@ -2376,7 +2496,7 @@ The management screens are in the menu of the **system** user.
 
 | Screen | Fields |
 |---|---|
-| **Catalogs: Main / Sub / Pick** | Catalog Id, Type (auto), Display Name, Button Group, Data Source, Tabs, Toolbar Name, Generator, Sort Order, Initially Group By Columns, Row Format Name, Collection, Schedule, Transaction Processing (Main), Drop Down Link Column, Drop Down Link Replace Column, Enforce Validation (picks), Message (a note shown after the screen's title, see §19) |
+| **Catalogs: Main / Sub / Pick** | Catalog Id, Type (auto), Display Name, Button Group, Data Source, Tabs, Toolbar Name, Generator, Sort Order, Initially Group By Columns, Row Format Name, Collection, Schedule, Transaction Processing (Main), Drop Down Link Column, Drop Down Link Replace Column, Add Catalog, Enforce Validation (picks), Message (a note shown after the screen's title, see §19) |
 | **Catalogs: External** | The report Lists, with their reports and SQL statements (see §24). |
 | **Dictionary** | Default settings per column name (see "The global dictionary" in §5). |
 | **Catalog Details** | See §7 for the full list. |

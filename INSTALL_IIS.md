@@ -47,6 +47,10 @@ and `Integrated Security=SSPI`, that is the account of the application pool, suc
 `IIS APPPOOL\AppMaker`; there is then no password in the file. Microsoft does not
 support its Access driver in web servers. Restart both pools after a change.
 
+With SQL Server, also ask the database administrator whether `READ_COMMITTED_SNAPSHOT`
+can be on in the database. Screens with *Transaction Processing* need it; the manual
+explains it under *Transaction processing*. AppMaker never changes this setting.
+
 ## The first sign-in
 
 Run this on the server, in the folder `app`, as somebody who may open the database.
@@ -75,6 +79,8 @@ do not need this command: add them on the **Users** screen, then click your name
 3. Replace the folders `app` and `reports` with those of the new zip. Keep the old ones
    until all is well. Do not touch `site`.
 4. Start both pools, and do the check above.
+5. If the release notes name a script for your database, run it. See *Upgrading* in
+   [INSTALL.md](INSTALL.md#upgrading).
 
 What to back up is in [INSTALL.md](INSTALL.md), under *Your files*.
 
