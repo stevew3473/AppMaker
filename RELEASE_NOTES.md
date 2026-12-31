@@ -1,5 +1,38 @@
 # Release notes
 
+## 5.1.0.1578
+
+**Please read this first if you upgrade.** Two or more check boxes of a catalog that have the **same cell format** are now one choice: ticking one clears the others. If you have check boxes that share a format and should stay independent, clear their **Cell Format**, or give each its own, before your users start. If you come from a release before 5.1.0.1513 and use SQL Server, please also read the first note of 5.1.0.1513 in [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
+- **New: one script upgrades your database**, from any earlier 5.1 release. It replaces AppMaker's own setup screens and adds the columns and standard cell formats that you do not have. Your data, catalogs, users and own cell formats stay as they are; only the new **Type Numeric** box is ticked on your number formats. You can run it again at any time.
+- **New: groups of check boxes.** Check boxes that share a cell format are shown in a frame, as a list to choose one from. The Cell Formats screen uses it for the field type.
+- **New: a Refresh button** above every list. It reads the list again and sorts changed rows into place. The page, sorts, filters and ticked rows stay.
+- **New: Type Numeric** in the cell formats makes a field a number, also a calculated one.
+- **New: the dictionary** also keeps **Enable If**, **Disable If** and **Must Input If Field Set**, and you can choose the **Defining Catalog** in the list.
+- **Faster: Find in all columns, filters and searching in pick lists**, when the text matches many rows of a pick list. In our test with 10,600 contacts, a search went from 11 seconds to under 2 on MS Access, and from 19 seconds to half a second on SQL Server.
+- **Fixed: sorting.** The second to fourth sort of a list now also go by the text that a pick list column shows, not by its code. On MS Access, sorting by some calculated columns no longer gives an error.
+- **Fixed: Transaction Processing.** A screen that you keep as read-only is locked completely; before, its tabs, **Apply**, **Delete** and the toolbar could still change data. Two people who both work as `system` can no longer take over each other's screens.
+- **Changed:** when somebody else has changed a record since you opened it, the message names the catalog and the record, and says what to do.
+- **Upgrading from an earlier 5.1 version:** make a backup first. Replace the `app` folder, and the `reports` folder too, if you use the reports. Then sign in as `system`, run the file for your kind of database from `databases\Upgrade`, and choose **Build Catalog Details**:
+
+  | Database | File |
+  |---|---|
+  | MS Access | `upgrade_access.sql` |
+  | SQL Server | `upgrade_sqlserver.sql` |
+  | MySQL | `upgrade_mysql.sql` |
+
+  Changes that you made to AppMaker's own setup screens are lost. A standard cell format that you deleted or renamed is added again. See *Upgrading* in [INSTALL.md](INSTALL.md#upgrading), or on a server in [INSTALL_IIS.md](INSTALL_IIS.md#upgrading).
+
+File: `AppMaker_5.1.0.1578.zip` (41.0 MB)
+
+SHA-256: `D43A02F0FFD2974B91F9CCE13CE04AFC68299E38E993B9E4B15B84F84D28ADE9`
+
+To check your download, run this in PowerShell and compare the number:
+
+```powershell
+(Get-FileHash .\AppMaker_5.1.0.1578.zip).Hash
+```
+
 ## 5.1.0.1513
 
 **Please read this first if you use SQL Server.** Screens with **Transaction Processing**, the Catalogs screens included, now need the database setting `READ_COMMITTED_SNAPSHOT`. It is off in a new SQL Server database. While it is off, AppMaker ignores the Transaction Processing check box: every save is final at once, and Cancel does not undo it. AppMaker never changes the setting. Ask your database administrator, because it applies to every program that uses the database. The manual has the command, under *Transaction processing*. MySQL and MS Access need no setting.
@@ -23,16 +56,6 @@
   - `dictionary_owner_…` updates the Dictionary screen.
 
   AppMaker works without the scripts, but then without those three new features, and with the old Dictionary screen. See *Upgrading* in [INSTALL.md](INSTALL.md#upgrading), or on a server in [INSTALL_IIS.md](INSTALL_IIS.md#upgrading).
-
-File: `AppMaker_5.1.0.1513.zip` (40.7 MB)
-
-SHA-256: `FAB0C7D5B6A97AAD4E3E13094DFF4B47518E14EF2EBE1E244AC8D8A11FFC5D05`
-
-To check your download, run this in PowerShell and compare the number:
-
-```powershell
-(Get-FileHash .\AppMaker_5.1.0.1513.zip).Hash
-```
 
 ## 5.1.0.1444
 

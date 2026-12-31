@@ -79,7 +79,7 @@ do not need this command: add them on the **Users** screen, then click your name
 3. Replace the folders `app` and `reports` with those of the new zip. Keep the old ones
    until all is well. Do not touch `site`.
 4. Start both pools, and do the check above.
-5. If the release notes name a script for your database, run it. See *Upgrading* in
+5. Upgrade the database: one script. See *Upgrading* in
    [INSTALL.md](INSTALL.md#upgrading).
 
 What to back up is in [INSTALL.md](INSTALL.md), under *Your files*.

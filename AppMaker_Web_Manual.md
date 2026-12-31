@@ -432,6 +432,7 @@ The grid is the heart of the application. The toolbar above it offers:
 | **View Summary...** | Opens the dialog where you choose the visible fields, their order, the sort and the grouping for this catalog (saved per user). **Group By...** and **Clear Group** are in this dialog (see [§14](#14-grouping-and-column-totals)). |
 | **Print\Export...** | Opens a small floating window (shown only when the catalog's generator allows at least one of the three). **Print** makes a server-generated PDF (`Catalog.pdf`) with an orientation choice of Auto, Portrait or Landscape. **Excel** and **CSV** export **all filtered rows**, using the same filters, sorts and grouping as the grid. A progress timer and **Cancel** appear while a file is being prepared, and the buttons are disabled until it finishes. Details in [§15](#15-csv-export-and-printing). |
 | **⏮ ◀ page ▶ ⏭ + size list** | Paging controls; page size 10, 20, 50, 100, 200 or 500 rows. The page number in the middle is editable — type a page and press Enter to jump straight to it (out-of-range values are clamped). |
+| **⟳** | Refresh: reads the list again and keeps the page, sorts, filters and ticked rows. A value changed in the grid is saved at once, but its row stays where it is so that you can go on working down the list; press ⟳ to sort it into place. It also shows changes other people have made. A cell that is still open is saved first; when its value is refused, the cell stays open and the list is not read again. |
 
 ### Working with rows
 
@@ -689,7 +690,9 @@ prompt is required to go ahead.
   (see [§17](#17-events-sql)).
 
 If somebody else changed the row since you loaded it, the save is refused with
-**"Row … was changed by another user"** — reload the row and retry.
+**"The data has changed since you read it. Please reload before making
+changes."**, followed by the catalog and the key of the row. Reload the grid (an
+edit screen: close it first), then make your change again.
 This optimistic locking protects every add, change and delete.
 
 ### Image and document fields
@@ -782,7 +785,7 @@ until they are committed.
   it. On a main screen with Transaction Processing, once everything is saved
   but not yet committed, the amber label reads **Not committed** instead; it
   also counts what was done in its tabs and in the screens opened from them.
-* **One screen per record.** A record can be open in only one edit screen
+* **One screen per record.** You can have a record open in only one edit screen
   with Transaction Processing at a time. Opening it again (in another browser
   tab, for example) shows it read-only, and asks whether to **Take over**.
   Take over is for when the other screen is stuck, such as a browser that
@@ -791,7 +794,10 @@ until they are committed.
   locks, and you edit in the new screen instead. If the other screen was
   still open somewhere, it says it was taken over the next time it is used.
   Only your own screens can be taken over; **Keep read-only** leaves the
-  other screen alone.
+  other screen alone: you can look, move between the tabs and print, but
+  nothing can be changed, the rows on the tabs included. People who use
+  *Switch to system* at the same time are still different people here: one
+  cannot take over the other's screen.
 * **Apply** saves the form inside the transaction and keeps the screen open.
   It does **not** commit: the label then reads *Not committed*.
 * **OK** saves the form, commits everything and closes the screen. **Yes** on
@@ -1038,7 +1044,8 @@ default value, Must Input and its message, cell format, the visible in
 grid / edit and prompt visible flags, description, validation message,
 minimum and maximum value, grid column width (and its override), skip lines
 before, align right, filterable, no change, display only, no grid edit,
-DB zero, buddy and calculated. Settings that come from the
+DB zero, buddy, calculated, and the three conditions **Must Input If Field
+Set**, **Enable If Field Set** and **Disable If Field Set**. Settings that come from the
 database and the screen layout - data type, control type, maximum
 characters, tab page and order, primary key - always come from the table,
 and the table's rules still win: a primary key is No Change, an AutoNumber
@@ -1048,6 +1055,10 @@ A key passes on everything except **Must Input**, **No Change** and **Display
 Only**: it has those because it is the key of its own table. The same column
 in another table is usually ordinary data (the customer number on an order),
 and can be changed there.
+
+The three conditions name other fields. A new field gets only the names its own
+catalog has. The others are left out, because a field that is not there never
+holds a value: with Enable If Field Set, the new field could never be used.
 
 Each entry has a **Defining Catalog** (`whOrigCatalogId`). It says where the
 entry's settings come from:
@@ -1476,8 +1487,10 @@ FROM OrderLines WHERE OrderLines.OrderID = {OrderID}
 
 Techniques:
 
-* Attach a **cell format** to cast the display (e.g. Currency) and to give the
-  column a footer total.
+* Attach a **cell format** to say what the result is and to give the column a
+  footer total: one with **Type Currency** for an amount, one with
+  **Type Numeric** for any other number. Without one of these the column is
+  text. Then run **Build Catalog Details**.
 * A calculated column may itself have a **pick list**; with a replace column
   it shows values from another table. If you want sorting on the pick's
   *underlying* value rather than the replacement text, use a **negative
@@ -1505,6 +1518,7 @@ Cell formats format individual fields for display and data entry
 | **Format String** | Display format. Numeric fields: `,` anywhere turns on thousands separators, `-` allows negative values, `0`/`#` are interchangeable visual helpers — precision comes from **Numeric Decimals** (see *Numeric format strings*). Text fields: the display mask `@` character placeholder with literal characters (e.g. `@@@@@-@@@@` shows a ZIP as `02134-0123`); `X`/`Y` digit masks and `>` / `<` case forces are also honoured. |
 | **Input Mask** | Typing format for **text table fields** — see *Text input masks* below. Using the text tokens on numeric or date fields causes database errors. |
 | **Type Currency / Date Time / Time / HTML / Color / Password** | Field behaviour switches: currency text, drop-down calendar, time editor, HTML rich-text editor, colour picker, masked password. |
+| **Type Numeric** | The field is a number. Use it for a field with **Calculated** ticked (see [§9](#9-calculated-columns)) whose result is a number: such a column is text to the database, so without this it would be text here too, aligned left and without its decimals. This box does not calculate anything itself; **Calculated** does. For number and text columns only: on any other type of field, Build removes the format. Run **Build Catalog Details** after attaching the format or changing this box. |
 | **Type Blob / Image / Image Link / File Link / Folder Link** | What a stored file or a path is: a document, a picture, or a link to a picture, a file or a folder. |
 | **Type Text** | Shows a memo as ordinary text: one line on the edit screen, as wide as **Show Characters**, and a normal text column in the grid (no preview row), which can be sorted. It sorts on the characters it shows: the first **Show Characters** of the text, at most 255 (50 when Show Characters is blank). For text and memo fields only. Run **Build Catalog Details** after attaching the format; on any other type of field, Build removes the format. Line breaks already in the data are kept: only the first line shows, and the grid opens the edit screen for such a value. |
 | **Type Time Text** | A time that is kept as digits in a **text field**, such as `0830`. `8`, `830`, `8:30` and `8:30 pm` can be typed; `0800`, `0830`, `0830` and `2030` are stored. One or two digits are hours. Anything that is not a time of the day, such as `2561`, is refused when the record is saved; an old value that nobody changes is left alone. Set **Format String** to `@@:@@` to show the colon, or to `@@:@@:@@` for a field of 6 digits with seconds. The **Input Mask** is not used. |
@@ -1516,6 +1530,25 @@ Cell formats format individual fields for display and data entry
 
 Numeric defaults are plain numbers without decimals, so simple fields need no
 cell format at all.
+
+### A group of check boxes (choose one)
+
+Give two or more check boxes of a catalog the **same cell format** and they
+become one choice: ticking one clears the others.
+
+1. Add a cell format, for example `Type Group`. Its **Description** is the title
+   of the group. Leave everything else blank.
+2. Pick that format as the **Cell Format** of each check box in Data Source Fields.
+
+* The edit screen draws them together in a frame, as round bullets, at the place
+  of the first one in the tab order. Each bullet has the field's **Short Prompt**.
+* Clicking the chosen bullet again clears it, so it is possible to choose none.
+* In the grid they stay check boxes, but ticking one clears the others there too.
+* A second group on the same screen needs its own cell format.
+* The rule works while somebody edits a record. Records that already have two
+  boxes ticked, or that come in by an import, are left as they are.
+
+The type boxes of the Cell Formats screen itself are such a group.
 
 ### Text input masks
 
@@ -1950,7 +1983,9 @@ The layout is remembered per user and catalog, so it comes back when the grid is
 opened again. Until a user has a layout of their own, the catalog's Group Column
 is used. Clicking a column heading still sorts: the first click starts a new
 sort, clicks on other headings add up to four, and after that the fourth is
-replaced.
+replaced. All four sort by what the column shows: a pick list column by its
+text (by the stored value when its replace column is negative, see §8), a
+calculated column by its result.
 
 When the generator uses an **auto-preview row**, the memo or HTML field that
 feeds it is always part of the field list, pinned at the bottom and marked
@@ -2352,6 +2387,25 @@ collects the administrative actions:
   transfer file is sent to the server in one request, so it is limited by
   `Limits:MaxRequestMB` (30 MB by default) — far more than even hundreds of
   catalogs need.
+
+  **Taking over catalogs from a new release.** An upgrade replaces AppMaker's own
+  screens, never the catalogs of your application. To take over catalogs of a
+  newer sample application, such as Help Desk:
+
+  1. Make a new database from the `databases` folder of the release, and start
+     AppMaker with it.
+  2. **Export Catalogs** there: **User** tables, the catalogs you want,
+     **All associated** ticked.
+  3. Start AppMaker with your own database, back it up, and **Import Catalogs**.
+     * **New catalogs only:** leave **Override existing config** off. Everything you
+       have stays as it is.
+     * **To replace a catalog you have:** tick only that catalog, turn **Override
+       existing config** on and clear **All associated**. Your own changes to that
+       catalog are lost, but your cell formats and dictionary are not. If you left
+       All associated ticked, they would be overwritten too.
+  4. If a catalog uses a table or column that your database does not have, add it
+     first. Then run **Build Catalog Details**, and give your groups access in
+     **Security** (section 18).
 * **Run SQL Query** — runs **any SQL statement** (`SELECT`, `UPDATE`,
   `DELETE`, `INSERT`, …) against **this application's database** (no
   connection prompt). System login only. Separate several statements with
@@ -2376,7 +2430,8 @@ collects the administrative actions:
   replaced; statements end with **`;`** — MS Access and MySQL — or a lone **GO**
   line for MS SQL Server; scripts
   come from a file or are typed; errors are logged **per statement and
-  execution continues**, MS Access `DROP TABLE` errors ignored; leave the
+  execution continues** (the upgrade script of a release stops at the first
+  error instead), MS Access `DROP TABLE` errors ignored; leave the
   **connection string** blank for this server's database or paste another to
   run the script against a **different database** — the normal transfer flow:
   generate from Access, then build the SQL Server/MySQL tables; the dialect
@@ -2552,8 +2607,8 @@ and totals, and expanding a group needs no new query.
 
 **Two people changing the same row.** Each row carries a version stamp. If
 somebody else changed the row after you opened it, the server refuses your save
-or delete with "Row … was changed by another user" instead of overwriting their
-work.
+or delete with "The data has changed since you read it" instead of overwriting
+their work.
 
 **CSV export and print** read everything that matches the current filter, in
 steps. Print, CSV and Excel each have an installation-wide row limit (see
@@ -2659,8 +2714,8 @@ Features of the old Windows program, and what the web edition does instead:
   the web server is stopped.
 * If an event seems to do nothing, check the server console for
   `[events] …` lines — skipped statements and SQL errors are logged there.
-* A save refused with "changed by another user" is protection, not a fault:
-  reload the row and re-apply your change.
+* A save refused with "The data has changed since you read it" is protection,
+  not a fault: reload the grid and make your change again.
 
 ---
 

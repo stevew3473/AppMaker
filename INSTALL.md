@@ -124,11 +124,33 @@ The release notes say whether the database needs anything. Make a backup, stop
 AppMaker, and replace the folders `app` and `reports` with those of the new zip. Leave
 `site` and `try` alone.
 
-**New columns and setup screens.** Some new features need new columns in the database, or a
-change to a setup screen. Your database works without them; only those features are missing.
-To add them, start the new version, sign in as `system`, choose **Tools ▾ → Create Or Run
-Scripts** and run the files for your kind of database from `databases\Upgrade`. The release
-notes name the files. A new database from the zip already has them.
+**Upgrade the database.** AppMaker's setup screens and some new columns are in your
+database, so it needs an upgrade too. One script does it, from any earlier release. A new
+database from the zip does not need it.
+
+1. Back up the database, and ask everybody to sign out.
+2. Start the new version and sign in as `system`.
+3. Choose **Tools ▾ → Create Or Run Scripts** and run the file for your kind of database from
+   `databases\Upgrade`: `upgrade_access.sql`, `upgrade_sqlserver.sql` or `upgrade_mysql.sql`.
+4. Choose **Tools ▾ → Build Catalog Details**.
+5. Everybody signs in again.
+
+What the script does:
+
+| | |
+|---|---|
+| Your data, catalogs, users and groups | Not changed. Missing columns are added. |
+| Your cell formats | Not changed. Standard formats that you do not have are added, also one that you deleted or renamed. |
+| AppMaker's own setup screens | Replaced by the new ones. Changes that you made to these screens are lost; which groups see them is kept. |
+
+If something goes wrong, the script stops and shows the error. On SQL Server everything is
+then as before; on Access and MySQL a part is done. Correct the cause and run it again. You can
+run it as often as you like.
+
+**The sample applications.** The script does not change the Help Desk catalogs in your
+database, because they are yours. To take over new ones, make a second database from the new
+zip, and copy the catalogs you want with **Tools ▾ → Export Catalogs** and **Import Catalogs**.
+The manual explains how, under *Taking over catalogs from a new release*.
 
 ## When something does not work
 
