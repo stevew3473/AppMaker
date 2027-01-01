@@ -381,11 +381,14 @@ catalogs. In the Help Desk sample, user id 63 is *Development* while system id 6
 /catalog/63/new?set=user                  -> new Development row
 ```
 
-* A **System** login starts in the *system* set. To open the customer app, use a
-  `?set=user` link (or change the address by hand) — System is allowed both
-  sets precisely so you can edit and test the customer application.
-* An **end-user** login always runs the *user* set. A `?set=system` link is
-  corrected to `?set=user` before any data is read.
+* **System** works in the *system* set only, and everybody else in the *user* set
+  only. System builds the application but never works in it, so no record can
+  be entered by "system". To see or test the application, click your name as
+  System and choose **Run as User**: you then have that person's menu, rights
+  and name.
+* An address of the other set opens your own start page, with a message. The
+  server refuses System the application's data as well. Building, exporting and
+  importing the application's catalogs is done from the system screens.
 * Older links without `?set=` still work: after login the address is completed
   with the set that was used.
 * Logging out returns to a clean address, so the next login starts from that
@@ -423,14 +426,14 @@ The grid is the heart of the application. The toolbar above it offers:
 |---|---|
 | **New** | Add a record (shown when the catalog's generator allows Add). |
 | **Edit** | Edit the selected row in the edit screen (shown when Modify is allowed). |
-| **Delete / Delete (n)** | Delete the selected row(s) (shown when Delete is allowed). Tick the selection checkboxes, then Delete; the title shows how many rows will be removed. A confirmation asks before deleting. If the catalog has related-record tabs, the confirmation also reminds you to delete related records first where applicable — but not all related records depend on the parent, so check before removing them. That reminder is omitted when the catalog has an **On_ValidateDelete** attachment, which is expected to handle its own related rows — even if the command contains only a comment because the database cascades the delete. |
-| **Find in all columns** | Global filter — type text and press Enter. It searches every column of the catalog's SQL, also the ones that are not in the grid. Matching is always a "contains" test across columns, including pick **display names** (e.g. filtering `son` finds supplier "…and Sons"). Numbers match their plain digits (`19.99`, not `$19.99`), dates and times match in `yyyy-mm-dd` and `hh:mm:ss` form (e.g. `2026-07` finds July 2026) on every database, and Boolean (checkbox) and picture/blob columns are not searched. Characters such as `%` and `_` are matched as typed. |
+| **Delete / Delete (n)** | Delete the selected row(s) (shown when Delete is allowed and the list is not a **Display Only Grid**). Tick the selection checkboxes, then Delete; the title shows how many rows will be removed. A confirmation asks before deleting. If the catalog has related-record tabs, the confirmation also reminds you to delete related records first where applicable — but not all related records depend on the parent, so check before removing them. That reminder is omitted when the catalog has an **On_ValidateDelete** attachment, which is expected to handle its own related rows — even if the command contains only a comment because the database cascades the delete. |
+| **Find in all columns** | Global filter — type text and press Enter. It searches every column of the catalog's SQL, also the ones that are not in the grid (unless the generator has **Only Grid Columns**). Matching is always a "contains" test across columns, including pick **display names** (e.g. filtering `son` finds supplier "…and Sons"). Numbers match their plain digits (`19.99`, not `$19.99`), dates and times match in `yyyy-mm-dd` and `hh:mm:ss` form (e.g. `2026-07` finds July 2026) on every database, and Boolean (checkbox) and picture/blob columns are not searched. Characters such as `%` and `_` are matched as typed. |
 | **Filter...** | Opens the **Filter** window: conditions on any column of the catalog, also one that is not in the grid. See *The Filter window* below. |
 | **Clear** | Removes all column filters (shown when any are set). To remove one, click its tag above the grid. |
 | **Filter row — date/time columns** | Date, date/time and time-only columns use a comparison filter. You can type `= value`, `<= value`, `>= value` or `value to value`, or click the **⋯** button for a small dialog with **Equals / Before / After / Between**. A value with no operator means *equals* (a date alone means the whole day). Time-only columns compare the time of day, not a text substring. The box keeps exactly what you typed (including shorthand such as `oct 23, 26`); the **⋯** dialog shows and rewrites the value in the column's own format. An unparseable value shows no rows plus an error naming the expected format. The same filter is used by CSV, Excel and print, and is remembered per user/catalog until cleared. Other columns are described under *Filter per column* below. |
 | **Grouped-by line** | When the grid is grouped, a reference line above the grid names the group columns in level order (see [§14](#14-grouping-and-column-totals)). There is no separate on/off switch: grouping is on whenever the layout carries group fields; **Clear Group** turns it off. |
 | **View Summary...** | Opens the dialog where you choose the visible fields, their order, the sort and the grouping for this catalog (saved per user). **Group By...** and **Clear Group** are in this dialog (see [§14](#14-grouping-and-column-totals)). |
-| **Print\Export...** | Opens a small floating window (shown only when the catalog's generator allows at least one of the three). **Print** makes a server-generated PDF (`Catalog.pdf`) with an orientation choice of Auto, Portrait or Landscape. **Excel** and **CSV** export **all filtered rows**, using the same filters, sorts and grouping as the grid. A progress timer and **Cancel** appear while a file is being prepared, and the buttons are disabled until it finishes. Details in [§15](#15-csv-export-and-printing). |
+| **Print\Export...** | Opens a small floating window (not shown when the catalog's generator has **No Print\Export**). **Print** makes a server-generated PDF (`Catalog.pdf`) with an orientation choice of Auto, Portrait or Landscape. **Excel** and **CSV** export **all filtered rows**, using the same filters, sorts and grouping as the grid. A progress timer and **Cancel** appear while a file is being prepared, and the buttons are disabled until it finishes. Details in [§15](#15-csv-export-and-printing). |
 | **⏮ ◀ page ▶ ⏭ + size list** | Paging controls; page size 10, 20, 50, 100, 200 or 500 rows. The page number in the middle is editable — type a page and press Enter to jump straight to it (out-of-range values are clamped). |
 | **⟳** | Refresh: reads the list again and keeps the page, sorts, filters and ticked rows. A value changed in the grid is saved at once, but its row stays where it is so that you can go on working down the list; press ⟳ to sort it into place. It also shows changes other people have made. A cell that is still open is saved first; when its value is refused, the cell stays open and the list is not read again. |
 
@@ -670,7 +673,12 @@ so you can fix it and retry. (Apply stays single-screen: it saves only the
 screen it is on.)
 
 **Delete asks first.** Pressing **Delete** shows a **Yes / Cancel** confirmation;
-**Cancel** simply returns to editing. Every delete also reminds you to remove
+**Cancel** simply returns to editing. The question also says how final the
+delete is: in a screen with transaction processing, a row deleted on a tab or in
+a screen opened from it comes back with **Cancel** on the main screen, and is
+gone for good with its **OK**. Any other delete cannot be undone.
+
+A record with related-record tabs also brings a reminder to remove
 related records first where applicable — some related records are independent
 of the one being deleted, so check before removing them. A catalog with an
 **On_ValidateDelete** attachment skips that reminder, because it handles the
@@ -686,6 +694,18 @@ prompt is required to go ahead.
   Message*). The same goes for a field with **Must Input If Field Set**, while
   its condition is true.
 * **Minimum / Maximum Value** are enforced on numeric fields.
+* **A number has to fit its column.** AppMaker asks the database what each
+  number column can hold, and checks when you leave the field and again when you
+  save. What is refused stays on the screen until you correct it:
+  * not a number, such as `1.52-` or `12x3`: *Hours must be a number.*
+  * too large for the column: *Dependents can be at most 999.*
+  * decimals in a whole-number column: *Dependents must be a whole number.*
+  * too many digits to be stored exactly: *Amount can have at most 15 digits.*
+    (7 digits in a single-precision column, 6 in a MySQL float.)
+
+  More decimals than the column holds are rounded, and the field shows the
+  rounded number before you save. Numbers that are already stored are not
+  checked until you change them.
 * **On_Validate…** events can block the save with a message, or ask first
   (see [§17](#17-events-sql)).
 
@@ -785,6 +805,8 @@ until they are committed.
   it. On a main screen with Transaction Processing, once everything is saved
   but not yet committed, the amber label reads **Not committed** instead; it
   also counts what was done in its tabs and in the screens opened from them.
+  While an amber label shows, the browser asks before you leave the page with
+  F5, another address or a closed tab.
 * **One screen per record.** You can have a record open in only one edit screen
   with Transaction Processing at a time. Opening it again (in another browser
   tab, for example) shows it read-only, and asks whether to **Take over**.
@@ -818,6 +840,9 @@ until they are committed.
   Nothing is committed: **Cancel** removes the record and all of those rows.
   An AutoNumber used this way and then cancelled is not given back. Fill in
   the record before opening such a tab; a blank new record is not saved.
+  The same happens on a new record in a screen opened from this one. **Cancel**
+  in that inner screen only closes it: a record it already saved stays, until
+  the main screen is cancelled.
   Screens without Transaction Processing still need **Apply** before rows can
   be added on a new record's tabs.
 * **Minimum rows on a tab.** A tab row can require its sub catalog to hold a
@@ -826,7 +851,12 @@ until they are committed.
   order cannot be committed without at least one line. OK (and moving to
   another record) checks it, shows the tab and says what is missing; the
   screen stays open with nothing committed, so you can add the row or
-  Cancel. The rule applies to screens with Transaction Processing only.
+  Cancel. The rule applies to screens with Transaction Processing only,
+  and to the screens opened from them: with Min Rows 1 on a Notes tab of the
+  order line, OK on a new line asks for a note. A new record always needs the
+  minimum. One that already had fewer rows when it was opened (loaded from
+  another system, for example) can still be changed; it only cannot lose rows
+  it needs.
 * A save that is refused (a validation message, a row somebody else changed)
   is undone on its own; everything else done in the screen stays, and you can
   fix the problem and save again.
@@ -1273,7 +1303,8 @@ The settings available in the web edition are:
 | **Skip Lines Before** | Forces blank rows before the field, and breaks a buddy group. |
 | **Tab Page / Tab Order** | Which tab page the field is drawn on, and in what order. |
 | **Calculated** | The column is an expression, not a database column (see §9). |
-| **Whole-number columns** | A value with a decimal point is rejected at save with *"<Prompt> must be a whole number."* when the underlying database column is an integer type (Long/Small/Byte/BigInt) — the database would silently round it. Double, Single, Currency, and Decimal columns accept decimals. |
+| **Whole-number columns** | A value with a decimal point is rejected at save with *"<Prompt> must be a whole number."* when the underlying database column is an integer type (Long/Small/Byte/BigInt) or a decimal without decimals, such as `decimal(3,0)` — the database would silently round it. Double, Single, Currency, and other Decimal columns accept decimals. |
+| **Largest number** | Comes from the database column itself, so there is nothing to fill in, and a column that is altered later needs no rebuild. See *A number has to fit its column*. |
 | **Filterable** | Clear to leave the field out of the filter row. Check box fields can be filtered: choose **True** or **False**. Pictures, stored documents and calculated fields cannot, so Build clears this setting for them. |
 | **Pick List** | Attach a Pick catalog to the field (see §8). |
 | **Cell Format** | Attach a defined cell format (see §10). |
@@ -1283,7 +1314,7 @@ The settings available in the web edition are:
 | **Display Only** | The field is shown but never editable. |
 | **Must Input + Must Input Message** | The field is required; custom error text. The build ticks it for a primary key, and for a column that the database marks as required (`NOT NULL`) and that has **no default value**. It never clears a tick. |
 | **Validation Message** | Custom message when the Minimum/Maximum range fails. |
-| **Minimum / Maximum Value** | Numeric range limits; literals only (with a spin cell format the editor wraps within them). |
+| **Minimum / Maximum Value** | Your own numeric range limits, for example an FTE of at most 1; what the column can hold is checked without them. Literals only (with a spin cell format the editor wraps within them). |
 | **Show In Grid / Show In Edit** | Where the field appears. |
 | **Show Prompt** | Clear to draw the field with no label. |
 | **No Grid Edit** | Display-only in the grid but still editable in the edit screen. |
@@ -1515,7 +1546,7 @@ Cell formats format individual fields for display and data entry
 | Setting | Effect |
 |---|---|
 | **Format Name / Description** | Identity (e.g. `Currency`, `Percent`, `Currency No Total`). |
-| **Format String** | Display format. Numeric fields: `,` anywhere turns on thousands separators, `-` allows negative values, `0`/`#` are interchangeable visual helpers — precision comes from **Numeric Decimals** (see *Numeric format strings*). Text fields: the display mask `@` character placeholder with literal characters (e.g. `@@@@@-@@@@` shows a ZIP as `02134-0123`); `X`/`Y` digit masks and `>` / `<` case forces are also honoured. |
+| **Format String** | Display format. Numeric fields: `Percent`, `Currency` or blank; the boxes below set the rest (see *How a number is shown*). Text fields: the display mask `@` character placeholder with literal characters (e.g. `@@@@@-@@@@` shows a ZIP as `02134-0123`); `X`/`Y` digit masks and `>` / `<` case forces are also honoured. |
 | **Input Mask** | Typing format for **text table fields** — see *Text input masks* below. Using the text tokens on numeric or date fields causes database errors. |
 | **Type Currency / Date Time / Time / HTML / Color / Password** | Field behaviour switches: currency text, drop-down calendar, time editor, HTML rich-text editor, colour picker, masked password. |
 | **Type Numeric** | The field is a number. Use it for a field with **Calculated** ticked (see [§9](#9-calculated-columns)) whose result is a number: such a column is text to the database, so without this it would be text here too, aligned left and without its decimals. This box does not calculate anything itself; **Calculated** does. For number and text columns only: on any other type of field, Build removes the format. Run **Build Catalog Details** after attaching the format or changing this box. |
@@ -1523,13 +1554,45 @@ Cell formats format individual fields for display and data entry
 | **Type Text** | Shows a memo as ordinary text: one line on the edit screen, as wide as **Show Characters**, and a normal text column in the grid (no preview row), which can be sorted. It sorts on the characters it shows: the first **Show Characters** of the text, at most 255 (50 when Show Characters is blank). For text and memo fields only. Run **Build Catalog Details** after attaching the format; on any other type of field, Build removes the format. Line breaks already in the data are kept: only the first line shows, and the grid opens the edit screen for such a value. |
 | **Type Time Text** | A time that is kept as digits in a **text field**, such as `0830`. `8`, `830`, `8:30` and `8:30 pm` can be typed; `0800`, `0830`, `0830` and `2030` are stored. One or two digits are hours. Anything that is not a time of the day, such as `2561`, is refused when the record is saved; an old value that nobody changes is left alone. Set **Format String** to `@@:@@` to show the colon, or to `@@:@@:@@` for a field of 6 digits with seconds. The **Input Mask** is not used. |
 | **Rows** | Height in lines on the edit screen. For a memo it replaces the generator's **Memo Rows**; for HTML it sets the height of the text area; for a picture or picture link it is the greatest height (a small picture stays small). Blank keeps the usual height. The highest value used is 30. |
+| **Sensitive** | Keeps the value back until someone asks for it, for example a social insurance or bank account number. See *Sensitive values* below. |
 | **Numeric Spin + Spin Increment** | Up/down spinner buttons on the edit screen, stepping by the increment (default 1; fractional increments such as 0.01 are supported — the increment must suit the field's column: a whole-number column rejects fractional steps at save). **Honoured strictly:** the spinner appears only when the cell format has **Numeric Spin** set — the browser's native spinner is suppressed on every other numeric field, so the buttons never appear uninvited. All spinners render as the same small up/down button pair beside the field (grid inline editors keep the compact native spinner). |
 | **Numeric Decimals** | Decimal places. |
-| **Calculator** | Shows the pop-up calculator ( + − * ÷ ) on currency/numeric fields. Independent of Numeric Spin — a format can carry both. |
-| **Footer Prefix / Footer Function / Footer Format** | Column footer in the grid and prints. Footer functions: Sum, Average, Count, Maximum, Minimum, Non Null Count, Standard Deviation. A blank function means no total. |
+| **Thousands Separator** | Shows 1234567 as 1,234,567, with the separators of the viewer. |
+| **No Negatives** | A negative number is refused when it is typed, in the grid and on the edit screen. |
+| **Blank Zero** | Shows a zero as blank. |
+| **Calculator** | Shows the pop-up calculator ( + − * ÷ ) on currency/numeric fields. **Enter** puts the result in the field, rounded to **Numeric Decimals**. Independent of Numeric Spin — a format can carry both. |
+| **Footer Prefix / Footer Function / Footer Format** | Column footer in the grid and prints. Footer functions: Sum, Average, Count, Maximum, Minimum, Non Null Count, Standard Deviation. A blank function means no total. **Footer Format** is the name of another cell format for the total; blank shows the total in this format. |
 
 Numeric defaults are plain numbers without decimals, so simple fields need no
 cell format at all.
+
+### Sensitive values
+
+Tick **Sensitive** in a cell format and give that format to the field.
+
+* Lists, edit screens, prints, exports and the pick list window get dots in
+  place of the value, with its last three characters when it is longer than six:
+  `•••••678`. The value itself stays on the server.
+* On the edit screen a **Show** button gets the value of that one field in that
+  one record. After that it can be read and changed like any other field. After
+  a save the dots are back. A new record has an ordinary box.
+* Each Show is logged: the time, the user, the screen, the record, the field and
+  the browser, never the value. It counts as soon as the value is shown, also when
+  the edit screen is then cancelled. The system user reads the log under their
+  name in the top bar, **Sensitive Values Log**, and can search it.
+* A value that cannot be logged is not shown. The log needs the table
+  `whGroupUsersShowLog`.
+* Nobody can search, filter, sort or group on the field, and it has no total.
+  It cannot be changed in the grid.
+* The other settings of the format, such as its masks, work as usual once the
+  value is shown.
+
+For text, number and date fields. A key field, and the code and the label of a
+pick list, are not kept back, because other screens need them.
+
+**Not covered:** a report with its own SQL statement prints what that statement
+selects, and the same goes for the SQL of a calculated column that contains the
+value. Anybody who may use the SQL tool can read the table.
 
 ### A group of check boxes (choose one)
 
@@ -1615,35 +1678,47 @@ String when the display itself should force case — e.g. the `Force Upper`
 format ships with a blank Format String, so existing lowercase data shows as
 stored unless the Format String says `>`.
 
-### Numeric format strings
+### How a number is shown
 
-Numeric and currency display is driven by the cell format's other settings
-(**Type Currency**, **Numeric Decimals**, footer functions) and by the
-Format String keywords `Percent` and `Currency`.
+The boxes of the cell format decide: **Type Currency**, **Numeric Decimals**,
+**Thousands Separator**, **No Negatives** and **Blank Zero**. The **Format
+String** of a number is `Percent`, `Currency` or blank. Masks such as
+`###,##0.00` are not used for numbers.
 
 **Precision — Numeric Decimals only.** When **Numeric Decimals** is set,
 values always show exactly that many fractional digits (`10.2` shows
 `10.20`); there are no variable lengths after the decimal. When it is
-blank, the value's own precision shows. In a numeric Format String, `0`
-and `#` mean the same and are visual helpers only: they do not set the number
-of decimals or add zeros.
+blank, the value's own precision shows. Half a cent rounds away from zero:
+`1.005` shows `1.01`.
 
-**Numeric Format String rules:**
-* a `,` anywhere in the mask turns on **thousands separators**;
-* a `-` in the mask **allows negative values** — a masked numeric format
-  without `-` rejects negative entry (grid and edit screen) with a cell
-  format message; values without a numeric mask are unrestricted;
-* numeric fields do not use Input Masks (those are for text table fields
-  only) — the Format String is the only numeric mask.
+**Decimal or float columns.** AppMaker works with both. A **decimal** column,
+such as `decimal(14,2)`, holds exactly the number that was typed, and the
+database adds and multiplies it exactly. Use it for money, hours and rates. A
+**float** column holds the closest number the computer has: totals are right to
+the cent, but SQL that rounds the result of a multiplication can be one cent
+off, and a difference that should be 0 can be a very small number. With float
+columns, calculate in decimal inside the SQL:
+`ROUND(CAST(Hours AS decimal(14,4)) * CAST(Rate AS decimal(14,4)), 2)`.
+
+**Negative values** are allowed unless **No Negatives** is ticked. Values that
+are already there still show. To limit a number further, use the field's
+**Minimum Value** and **Maximum Value**.
+
+**Blank Zero** changes only the display: the value stays 0. A value that would
+show as `0.00` counts as zero. Totals and group
+headings still show a zero, and so do CSV and Excel. When clearing the field
+should save 0 again, also tick **DB Zero** on the field.
+
+Numeric fields do not use Input Masks (those are for text table fields only).
 
 **Regional entry and display.** Numeric display follows the **browser's
 locale**: thousands separators and decimal marks are the viewer's regional
 conventions (`1,234.50` on en-US, `1.234,50` on de-DE) in the grid,
 reports, footers, pick labels and the edit dialog's formatted boxes.
-Numeric entry follows the same conventions: native `<input type=number>`
-editors render in the browser's locale on their own, and the edit dialog's
-formatted boxes accept what the display shows — `2,5` on a German browser
-saves `2.5`.
+Numeric entry follows the same conventions, in the grid and on the edit
+screen: a number can be typed the way it is shown, with or without thousands
+separators — `1,234.50` on en-US, `1.234,50` on de-DE — and `2,5` on a
+German browser saves `2.5`.
 
 **Currency and locale.** "Currency" is **not** locale-aware. The symbol is
 declared by the SITE: **Currency Display Locale**
@@ -1656,7 +1731,8 @@ including multi-character ones like `kr` (Swedish krona) or `R$` (real).
 renders exactly as stored. Only the `,`/`.` placement follows the viewer's
 locale (a `£` site reads `£0.00` on en-US, `0,00 £` on de-DE). Grid cells,
 reports, footers and edit-dialog boxes all use the site symbol; CSV stays
-a bare value and Excel keeps neutral real numbers. For currencies whose
+a bare value, and Excel shows the site symbol in its own cell format (see
+*Excel* below). For currencies whose
 narrow symbol is not widely known (`kr`), a viewer in an unrelated locale
 may see the three-letter code (`SEK`) instead — `$/£/€/¥` render everywhere.
 
@@ -1671,15 +1747,19 @@ fraction with a `0.00%` number format, which Excel shows with the PC's
 Windows separators.
 
 **Typing a percent.** In a Percent field the number typed is the percent:
-`6`, `6%` and `6 %` all store `0.06` and show as `6.00%`.
+`6`, `6%` and `6 %` all store `0.06` and show as `6.00%`. This is the same in
+the grid and on the edit screen, and a **Spin Increment** of 1 is one percent.
 
 **CSV numbers.** CSV is an interchange file: numeric and currency cells
 are plain dot-decimal **values** — no currency symbol, no thousands
 separators (`1234.50`, `1234`) — the same precision rule as the display
 minus the chrome.
-**Excel** is the exception: the export stores the same typed values (real
-numbers, real dates) and attaches a cell format, so Excel displays them per
-the viewer's regional settings while keeping them calculable. The reports
+**Excel** is the exception. A cell holds the real number, without separators,
+and next to it a cell format that follows the AppMaker one: the decimals, the
+thousands separators when **Thousands Separator** is ticked, the currency
+symbol or the percent. The file is the same for everyone; Excel shows it with
+the separators of the PC that opens it (`1,234.50` or `1.234,50`), and the
+cells can be used in formulas. The reports
 module's Excel writer follows the same rule.
 
 ### How dates and times work
@@ -1872,7 +1952,7 @@ page).
 
 **Build Catalog Details** decides which page each field is on. It takes the
 columns in the order of the catalog's SQL statement and goes to the next page
-after the **Last Field On Page**, or when a page is full. A page with a sub
+after the **Last Field On Page**. A page without one ends when it is full. A page with a sub
 catalog shows only its grid, so Build skips it: the fields go on to the next page
 without one. This lets you put a page with more fields after the grids. To
 choose the order of the fields, name the columns in the SQL statement instead of
@@ -1899,11 +1979,25 @@ Generators hold edit-screen behaviour shared by many catalogs
 | **Show Group By Box** | Allows grid grouping from the catalog's Group Column. |
 | **Show Row Colors / Override Row Colors / Row Even / Row Odd** | Alternating row colours; override the default green/yellow scheme. |
 | **Show Auto Preview + Auto Preview Lines (+ indent)** | Shows the first memo/HTML field as an expandable preview row under grid rows. |
-| **Display Only Grid** | Disables all grid editing and row deletion, without restricting edit screens (useful when events should only run from edit screens). |
+| **Display Only Grid** | Disables all grid editing and row deletion, without restricting edit screens: the list has no Delete button and no check boxes, and a record is deleted on its edit screen (useful when events should only run from edit screens). |
+| **No Print\Export** | Takes the **Print\Export...** button off the lists of these catalogs, so that nobody prints or exports many records at once. The server refuses it too. The edit screen keeps its button: it prints or exports the one open record with all its tabs, and **Sensitive** values stay dots. |
+| **Only Grid Columns** | Find in all columns, the Filter window, sorting, grouping, View Summary and exports only offer the columns that are in the grid (**Visible In Grid**). The groups and sorts of the catalog itself keep working. Edit screens show all their fields. |
+
+#### A list that only finds the record
+
+For records with personal details, use a generator with **Display Only Grid**,
+**No Print\Export** and **Only Grid Columns**, and show a few columns in the
+grid, such as number, name and department. People find the record there and open
+it for the rest, and can print that one record. These boxes decide what the screens offer. They do not replace
+rights: a user who can open the catalog can open each of its records, and the
+browser receives the fields of the records on the page. Give the fields that
+nobody should come across a **Sensitive** cell format
+([§10](#10-cell-formats)).
 
 #### Print and export row limits
 
-Print, Excel and CSV are offered on every grid and edit screen. Their row
+Print, Excel and CSV are offered on every edit screen, and on every grid unless
+its generator has **No Print\Export**. Their row
 limits are set once for the whole installation, in the `Exports` section of
 the AppMaker server's `appsettings.json`, not per generator:
 
@@ -2041,7 +2135,7 @@ limits"); a limit notice prints at the end when rows are cut.
 | **Print** (main grid or sub-grid) | Server-generated PDF report of all rows matching the current filters, grouped like the screen. Downloaded as a file. |
 | **CSV** (edit screen Print\Export...) | Downloads one CSV for the record's own fields and one per tab, with a shared filename prefix so they belong together. The CSV row limit applies. |
 | **Excel** (edit screen Print\Export...) | Downloads one `.xlsx` workbook: sheet 1 holds the record's own fields plus App Name, Catalog Name, record key and the configured logo; each tab becomes its own worksheet with all rows. Cells are typed: dates are real Excel dates (short date by default, no time), times are real times, and numbers and currency are numeric, so SUM and sorting work. Pick list labels are text. |
-| **Print** (edit screen Print\Export...) | A PDF of the whole record: the report header and logo, the record's fields as they are **on the screen now** (also when not saved yet), then **every tab** in order, grouped like its grid. A red notice prints in the PDF when the row limit cut the result. The PDF downloads like a file. |
+| **Print** (edit screen Print\Export...) | A PDF of the whole record: the report header and logo, the record's fields as they are **on the screen now** (also when not saved yet), then **every tab** in order, one after the other on the page, grouped like its grid. A red notice prints in the PDF when the row limit cut the result. The PDF downloads like a file. |
 
 **How HTML text prints:** HTML fields print with their formatting in the edit
 screen PDF, in grid columns and in the preview row: headings, bold, italic,
@@ -2292,8 +2386,8 @@ or reload the page.
 
 The site's **Currency Display Locale** decides the currency symbol for everyone.
 Only the way the number is written follows the person looking at it: `£0.00` in
-an en-US browser, `0,00 £` in a de-DE one. CSV files hold the bare number and
-Excel files a neutral one.
+an en-US browser, `0,00 £` in a de-DE one. CSV files hold the bare number;
+Excel files hold the number and show the same symbol.
 
 Report-format selection: the logged-in user's **Site Id** → that site row →
 its Default Report Format; unknown users fall back to the site table's first
@@ -2332,7 +2426,10 @@ collects the administrative actions:
   `whZSystemConfig*`), tick one or more catalogs (the filter box narrows the
   list by number or name; **Tick shown** / **Untick shown** work on what the
   filter shows) and press **Export**. The browser saves a file named like
-  `catalogs-user-20261222-0547.json` to its downloads folder. Each catalog
+  `catalogs-user-20261222-0547.json` to its downloads folder, or with the name you
+  type in **File name**. When the ticked catalogs use others that are not ticked
+  (pick lists, sub catalogs, the targets of toolbar buttons), the screen names
+  them, and **Tick them** adds them. Each catalog
   always takes along its **details**, its **tabs**, its **collection** and its
   **toolbar** (buttons included); a type F report List also always takes its
   **reports** with their **report SQL**, since they are its content. Tick
@@ -2340,6 +2437,32 @@ collects the administrative actions:
   **form generator**, its **format rows**, the **events** its collection runs,
   the **tools** (with their parameters) its toolbar buttons run, and the
   **dictionary** entries for its column names.
+
+  **Tables and data with the catalogs.** Tick **Also make a script of the tables
+  these catalogs use** to save a second file with the same name, ending in
+  `.sql`. It makes the application tables that the catalogs use, with their
+  indexes, column defaults and all their rows. This is how to hand over a small
+  working sample without the whole database.
+
+  * The screen lists the tables it found in the SQL of the catalogs, their events
+    and their reports, with the number of rows. Clear a table to leave it out.
+    Views are named but not included. AppMaker's own tables are never included.
+  * **Script for** is the kind of database that will load the script. It converts
+    the tables and rows only. The SQL statements in the catalogs stay as they
+    are, so catalogs made for one kind of database can need changes in another.
+    Say so in the file name, for example `employees_sql_server_only`.
+  * In the other database, run the `.sql` file first with **Create Or Run
+    Scripts**, then import the `.json` file.
+  * A table that the other database already has is **left exactly as it is**, and
+    none of the script's rows are added to it. Nothing is dropped, and the script
+    can be run again. Run it with AppMaker: other tools do not know this rule.
+  * On SQL Server an error undoes the whole script. On MS Access and MySQL the
+    script goes on after an error: correct the cause, drop the tables it made, and
+    run it again.
+  * The script holds the real rows of those tables. Look at what is in them before
+    you give the file to anyone.
+  * The script can be about 100 MB at most (`Limits:ScriptPartMB`). Clear the
+    largest tables when it is larger.
 
   **Import Catalogs.** Press **Choose File** and pick a transfer file. The
   screen lists the catalogs in the file and, for each, whether it is **new**
@@ -2462,6 +2585,11 @@ collects the administrative actions:
   them. Load the database into MySQL again from an AppMaker script to get the
   capitals back.
 
+  **Decimal columns** keep their size: `decimal(14,2)` stays `decimal(14,2)` in
+  all three targets. Currency and money columns become `decimal(19,4)`. A size
+  the target cannot hold (more than 28 digits in Access, 38 in SQL Server) is
+  written as a floating-point column, and the log says so.
+
   **Column types read from MySQL.** Besides the types AppMaker itself creates
   (`int`, `tinyint(1)`, `varchar`, `datetime`, `longtext`, `double`,
   `longblob`), these are read: other whole-number types (`tinyint`,
@@ -2542,6 +2670,24 @@ catalog's name, exactly as typed: above the grid for a main catalog, and in the
 title bar of the edit screen for a sub catalog. Use it for a reminder such as
 *(Wait 30 Seconds, Then Log In Again)*. The menu, browser tab, printouts and
 export file names do not show it. Leave it empty for no note.
+
+### Which record a screen shows
+
+The **Record Heading** of a main or sub catalog is a line under the title of its
+edit screen that says which record it is. It stays in view on every tab. Write it
+with the catalog's own fields, for example:
+
+* Customers: `{{CustomerNo}} {{LastName}}, {{FirstName}}`
+* Orders: `Order {{OrderNo}}`
+
+A screen opened from another one shows the headings of both, such as
+*1042 Smith, Ann › Order 77*. So each catalog describes only its own record, and
+a sub catalog without a Record Heading still shows where it was opened from.
+
+The line shows the saved values. A new record appears in it once it is saved, and
+a field that is empty is left out. A **Sensitive** field is never shown in it. The
+line is for the edit screens only: menu, grids, printouts and export file names do
+not have it.
 
 ---
 
@@ -2638,6 +2784,20 @@ Features of the old Windows program, and what the web edition does instead:
   **DropDown** buttons work. The other link modes (Dir, Doc, Prog, View) do
   nothing. Edit screens also
   keep their built-in OK / Apply / Cancel / Delete buttons.
+
+  **Edit buttons** open one record of the Tool Item's **Catalog Id**. There are
+  two ways to say which record:
+  * **Parameters** — one row for each key field of that catalog: **Link Field**
+    is the key field, **Link Value** where its value comes from, such as
+    `{{Employee}}` for the Employee field of the open screen. A record with a
+    key of two fields needs two rows.
+  * **Pick List** — the button first opens this pick list, and the row the user
+    chooses is the record. The pick list needs the key fields among its columns,
+    with the same names. Its SQL can use the open screen, for example
+    `WHERE Employee = '{Employee}'` lists only the rows of that employee. When
+    the pick list has an **Add Catalog**, it also shows a **New** button.
+    Parameters are not needed; one that is there replaces the column with that
+    name. On a new record the button works once the record is saved.
 
   **Button rows.** A toolbar can have several rows: one Toolbars record per
   **Button Row**, all with the same Toolbar Name, each with its own buttons.
@@ -2826,6 +2986,9 @@ you have added some:
 * **Ticket Budget Report** — every closed ticket's budget by event (budget,
   actual, remaining, rate and rate × actual) as a small table per ticket, with
   the report's totals by event at the end. Selections: client and closed dates.
+
+In both, a zero in a detail line is left blank, and totals show it. *Remaining* always
+shows its zero: nothing left is an answer. Excel files keep every zero.
 
 Use them as models for new reports; the Layout Guide explains them step by step.
 

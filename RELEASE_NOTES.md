@@ -1,5 +1,46 @@
 # Release notes
 
+## 5.1.0.1671
+
+**Please read this first if you upgrade.** **Fixed:** the user **system** could open your application and change its records. That was a mistake in the web edition: `system` is only for setting up AppMaker, and now works on the setup screens only. If somebody did daily work as `system`, give them a user of their own before you upgrade. A person who also looks after the application keeps their own user, with **May Use System** ticked on the **Users** screen. To see the application as somebody else does, system can click the name at the top right and choose **Run as User**. If you come from a release before 5.1.0.1578, please also read the first notes of 5.1.0.1578 and 5.1.0.1513 in [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
+- **New: sensitive fields.** Tick **Sensitive** in a cell format, and lists, searches, prints and exports show only dots and the last three characters. In the edit screen, **Show** gives the value of one field, and the **Sensitive Values Log** keeps who looked at what. There are ready formats for a social insurance number and a bank account number.
+- **New: lists that only find a record.** Two boxes of a generator: **No Print\Export** for the list, and **Only Grid Columns**, so that columns that are not shown cannot be searched, filtered or exported either. One open record can still be printed.
+- **New: number formats with check boxes** in place of masks: **Thousands Separator**, **No Negatives** and **Blank Zero**. The upgrade turns your old masks into the boxes that say the same.
+- **New: numbers are checked against their column.** A number that is too large, or has decimals in a whole-number column, is refused with a message that says why.
+- **New: the calculator** is on every number field. Decimals stay exact from the screen to the database.
+- **New: Record Heading.** A line under the title of an edit screen says which record it is, also on the screens opened from it.
+- **New: Export Catalogs** can also save a script of the tables that the catalogs use, with their rows.
+- **New: a toolbar Edit button can open a pick list** to choose the record.
+- **New: the browser asks** before you leave a page with unsaved changes.
+- **Changed: printing an open record** has only the fields of its edit screen, and the tabs follow each other without page breaks.
+- **Changed: Min Rows** also works on screens opened from another screen. An older record that was already short can still be saved.
+- **Changed: a display-only list** no longer offers Delete, and the delete question says when a delete can still be undone with Cancel.
+- **Changed: the sample reports** leave a zero in a detail line blank. Totals still show it.
+- **Fixed: a number typed with its thousands comma** was saved as 0 or blank in Firefox. Text that is not a number, such as `12x3`, is now refused.
+- **Fixed: percent.** 6 typed in a list is 6%, as in the edit screen.
+- **Fixed (MySQL):** records of tables with a `float` column can be changed and deleted again.
+- **Fixed: Enforce Validation** refused every value of a new record when the pick list depends on another field.
+- **Upgrading from an earlier 5.1 version:** make a backup first. Replace the `app` folder, and the `reports` folder too, if you use the reports. Then sign in as `system`, run the file for your kind of database from `databases\Upgrade`, and choose **Build Catalog Details**:
+
+  | Database | File |
+  |---|---|
+  | MS Access | `upgrade_access.sql` |
+  | SQL Server | `upgrade_sqlserver.sql` |
+  | MySQL | `upgrade_mysql.sql` |
+
+  Changes that you made to AppMaker's own setup screens are lost. A standard cell format that you deleted or renamed is added again. See *Upgrading* in [INSTALL.md](INSTALL.md#upgrading), or on a server in [INSTALL_IIS.md](INSTALL_IIS.md#upgrading).
+
+File: `AppMaker_5.1.0.1671.zip` (41.2 MB)
+
+SHA-256: `C612E1F4E090C2799274484AABB532789F00E246E18062CB9823479CF7E4AEC3`
+
+To check your download, run this in PowerShell and compare the number:
+
+```powershell
+(Get-FileHash .\AppMaker_5.1.0.1671.zip).Hash
+```
+
 ## 5.1.0.1578
 
 **Please read this first if you upgrade.** Two or more check boxes of a catalog that have the **same cell format** are now one choice: ticking one clears the others. If you have check boxes that share a format and should stay independent, clear their **Cell Format**, or give each its own, before your users start. If you come from a release before 5.1.0.1513 and use SQL Server, please also read the first note of 5.1.0.1513 in [RELEASE_NOTES.md](RELEASE_NOTES.md).

@@ -39,6 +39,12 @@ Then:
 
 3. The first time, choose a password for the user **system**, who manages AppMaker.
    Your browser then opens <http://localhost:5000>. Sign in as `system`.
+4. The user system sees only the screens that set up an application. **To open the
+   application itself**, click **System Configuration** at the top right, choose **Run as
+   User**, and then **guest**. A yellow bar shows that you work as guest, with a button to
+   go back.
+   The Empty database has no application and no guest yet: as system, make your first
+   catalogs, and add a user on the **Users** screen.
 
 Only your own computer can reach it. Two small windows stay open while you work;
 close them to stop. To open another database, close them and double-click **Try
@@ -49,11 +55,11 @@ The **manual** is in the Help menu.
 
 ## 2. Add AppMaker to your own database
 
-AppMaker keeps its own settings in your database, in 46 tables whose names all begin
+AppMaker keeps its own settings in your database, in 47 tables whose names all begin
 with `wh`. The **Empty** script makes them.
 
 **Make a backup of your database first.** The script does not touch your own tables.
-But where one of the 46 is already there, it deletes it and makes a new, empty one.
+But where one of the 47 is already there, it deletes it and makes a new, empty one.
 So never run it on a database that has AppMaker already.
 
 1. Open any of the three databases of step 1, as `system`.
@@ -140,7 +146,7 @@ What the script does:
 | | |
 |---|---|
 | Your data, catalogs, users and groups | Not changed. Missing columns are added. |
-| Your cell formats | Not changed. Standard formats that you do not have are added, also one that you deleted or renamed. |
+| Your cell formats | Kept. A number mask such as `#,##0.00` becomes the check boxes that say the same. Standard formats that you do not have are added, also one that you deleted or renamed. |
 | AppMaker's own setup screens | Replaced by the new ones. Changes that you made to these screens are lost; which groups see them is kept. |
 
 If something goes wrong, the script stops and shows the error. On SQL Server everything is
