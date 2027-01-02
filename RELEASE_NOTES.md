@@ -1,5 +1,41 @@
 # Release notes
 
+## 5.1.0.1710
+
+If you come from a release before 5.1.0.1671, please also read the first notes of 5.1.0.1671, 5.1.0.1578 and 5.1.0.1513 below.
+
+- **New: an upgrade can now replace the sample application too.** If you changed nothing in the catalogs of the Help Desk or the Northwind Sample, a second script brings in the ones of this release. Your Application data, users and groups stay. If you made changes of your own, leave that script out and nothing of yours is touched.
+- **New: type dates the short way.** `1/2/27`, `jan 2 27` and `2027-01-02` all work, whatever way the field shows its dates: on edit screens, in lists, in filters and in the calendar window. The grey hint shows the short date of your region.
+- **New: fields line up on edit screens.** Each page has four invisible columns, and the fields of different lines start under each other. Your screens need no changes.
+- **New: Create SQL Script has more boxes.** The User Configuration, the System Configuration, and the groups, users and site can be ticked separately, so your catalogs can go from a test database to the live one without touching its users or data.
+- **Changed: help messages.** A field with a fill code or a mask now shows its own help message when you point at it, not the name of the mask.
+- **Changed: Cell Formats** has a clearer edit screen.
+- **Changed: Run as User** is described as what it is: a tool for tests and for solving a problem, not a way to work.
+- **Fixed: a date that does not exist** stays in the box with a message, so you can correct it.
+- **Fixed: Run SQL Script** reads comments and quoted names with an apostrophe or a semicolon in them correctly. A script with a quote or a comment that is never closed is not run at all, and the message gives the line.
+- **Fixed: scripts from Create SQL Script** leave out the blanks that the database adds to fill `char` and `nchar` columns.
+- **Fixed (MySQL):** backslashes in the data are kept in the scripts.
+- **Fixed: setup screens could keep an old sort order after an upgrade.** The upgrade now clears the filters, groups and sort orders that `system` used last. Those of other users stay.
+- **Upgrading from an earlier 5.1 version:** make a backup first. Replace the `app` folder, and the `reports` folder too, if you use the reports. Then sign in as `system` and run the files for your kind of database from `databases\Upgrade`:
+
+  | Database | 1. Always | 2. Only to replace the sample application |
+  |---|---|---|
+  | MS Access | `upgrade_access.sql` | `HelpDesk_user_config_access.sql` or `Sample1_user_config_access.sql` |
+  | SQL Server | `upgrade_sqlserver.sql` | `HelpDesk_user_config_sqlserver.sql` or `Sample1_user_config_sqlserver.sql` |
+  | MySQL | `upgrade_mysql.sql` | `HelpDesk_user_config_mysql.sql` or `Sample1_user_config_mysql.sql` |
+
+  Then choose **Build Catalog Details** and sign out. The second script replaces every catalog, cell format, toolbar, event and report of your application, so leave it out if you made any of your own. Changes that you made to AppMaker's own setup screens are lost. A standard cell format that you deleted or renamed is added again. See *Upgrading* in [INSTALL.md](INSTALL.md#upgrading), or on a server in [INSTALL_IIS.md](INSTALL_IIS.md#upgrading).
+
+File: `AppMaker_5.1.0.1710.zip` (41.8 MB)
+
+SHA-256: `48D46EF8C48238549CD6C9AA95D2C9F3C0DE699D4CB04FC5B85879F59006B16C`
+
+To check your download, run this in PowerShell and compare the number:
+
+```powershell
+(Get-FileHash .\AppMaker_5.1.0.1710.zip).Hash
+```
+
 ## 5.1.0.1671
 
 **Please read this first if you upgrade.** **Fixed:** the user **system** could open your application and change its records. That was a mistake in the web edition: `system` is only for setting up AppMaker, and now works on the setup screens only. If somebody did daily work as `system`, give them a user of their own before you upgrade. A person who also looks after the application keeps their own user, with **May Use System** ticked on the **Users** screen. To see the application as somebody else does, system can click the name at the top right and choose **Run as User**. If you come from a release before 5.1.0.1578, please also read the first notes of 5.1.0.1578 and 5.1.0.1513 in [RELEASE_NOTES.md](RELEASE_NOTES.md).

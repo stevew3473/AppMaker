@@ -39,12 +39,13 @@ Then:
 
 3. The first time, choose a password for the user **system**, who manages AppMaker.
    Your browser then opens <http://localhost:5000>. Sign in as `system`.
-4. The user system sees only the screens that set up an application. **To open the
-   application itself**, click **System Configuration** at the top right, choose **Run as
+4. The user system only sets up an application and does not work in it. **To try a
+   sample application**, click **System Configuration** at the top right, choose **Run as
    User**, and then **guest**. A yellow bar shows that you work as guest, with a button to
-   go back.
+   go back. In an application of your own, give everybody who works in it a user on
+   the **Users** screen; they sign in as themselves.
    The Empty database has no application and no guest yet: as system, make your first
-   catalogs, and add a user on the **Users** screen.
+   catalogs.
 
 Only your own computer can reach it. Two small windows stay open while you work;
 close them to stop. To open another database, close them and double-click **Try
@@ -130,6 +131,15 @@ The release notes say whether the database needs anything. Make a backup, stop
 AppMaker, and replace the folders `app` and `reports` with those of the new zip. Leave
 `site` and `try` alone.
 
+**First decide.** Did your application start as the Help Desk or the Northwind Sample?
+
+* **A. I want everything new.** I changed nothing in the User Configuration tables, or I do not mind
+  losing my changes. Do all the steps below.
+* **B. I keep my own changes.** Leave out step 4. An application that you made yourself is always B.
+
+The **User Configuration tables** hold what was made on AppMaker's screens: catalogs, cell formats, the
+dictionary, toolbars, events and reports. Your Application data, users and groups stay either way.
+
 **Upgrade the database.** AppMaker's setup screens and some new columns are in your
 database, so it needs an upgrade too. One script does it, from any earlier release. A new
 database from the zip does not need it.
@@ -138,23 +148,41 @@ database from the zip does not need it.
 2. Start the new version and sign in as `system`.
 3. Choose **Tools ▾ → Create Or Run Scripts** and run the file for your kind of database from
    `databases\Upgrade`: `upgrade_access.sql`, `upgrade_sqlserver.sql` or `upgrade_mysql.sql`.
-4. Choose **Tools ▾ → Build Catalog Details**.
-5. Everybody signs in again.
+4. Only for **A**: run the script of your application from the same folder, for your kind of
+   database: `HelpDesk_user_config_….sql` or `Sample1_user_config_….sql`. Never run the script
+   of another application.
+5. Choose **Tools ▾ → Build Catalog Details**.
+6. Sign out before you open another screen. Then everybody signs in again.
 
-What the script does:
+What the upgrade script does:
 
 | | |
 |---|---|
 | Your data, catalogs, users and groups | Not changed. Missing columns are added. |
 | Your cell formats | Kept. A number mask such as `#,##0.00` becomes the check boxes that say the same. Standard formats that you do not have are added, also one that you deleted or renamed. |
-| AppMaker's own setup screens | Replaced by the new ones. Changes that you made to these screens are lost; which groups see them is kept. |
+| AppMaker's own setup screens | Replaced by the new ones. Changes that you made to these screens are lost; which groups see them is kept. They open with the filters, groups and sort order of the release: the ones that `system` used last are cleared. |
 
-If something goes wrong, the script stops and shows the error. On SQL Server everything is
+What the script of step 4 does:
+
+| | |
+|---|---|
+| Your Application data and its tables, users, groups and site names | Not changed. |
+| Catalogs, cell formats, dictionary, toolbars, events, reports | **Replaced** by the ones of this release. What you changed or added is gone. |
+| Which groups see which catalog | Kept. A new catalog gets the groups that the release gives it, if you have them. |
+
+To keep a catalog that you made yourself, save it first with **Tools ▾ → Export Catalogs**, and
+bring it back afterwards with **Import Catalogs**. Then give your groups access to it again in
+**Security**.
+
+The script first looks whether your database has the application tables and columns that the
+catalogs use. If not, it lists what is missing and changes nothing.
+
+If something goes wrong, a script stops and shows the error. On SQL Server everything is
 then as before; on Access and MySQL a part is done. Correct the cause and run it again. You can
 run it as often as you like.
 
-**The sample applications.** The script does not change the Help Desk catalogs in your
-database, because they are yours. To take over new ones, make a second database from the new
+**Only a few new catalogs.** With B, the Help Desk catalogs in your database stay as they
+are. To take over some of the new ones, make a second database from the new
 zip, and copy the catalogs you want with **Tools ▾ → Export Catalogs** and **Import Catalogs**.
 The manual explains how, under *Taking over catalogs from a new release*.
 

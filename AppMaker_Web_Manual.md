@@ -198,8 +198,13 @@ Only the system user can tick **May Use System**, also when a screen of your own
 application shows the user table. Keep the system user's own password and recovery
 codes in a safe place for emergencies.
 
-**Run as user.** To see what somebody else sees, click your name as system and
-choose **Run as User**. The tab then has that person's menu, rights and settings,
+**Run as user.** This is for testing an application, and for solving a problem that
+only one person has. It is not a way to work: whoever works in the application signs
+in as themselves. Where the data is private, such as payroll, use it only if the
+people responsible for that data agree.
+
+Click your name as system and choose **Run as User**. The tab then has that person's
+menu, rights and settings,
 and a yellow bar shows whose. Their password is not needed. What you change is
 really changed, and counts as done by them; only their theme and their saved
 filters are left alone. Close open edit screens before you switch.
@@ -383,9 +388,8 @@ catalogs. In the Help Desk sample, user id 63 is *Development* while system id 6
 
 * **System** works in the *system* set only, and everybody else in the *user* set
   only. System builds the application but never works in it, so no record can
-  be entered by "system". To see or test the application, click your name as
-  System and choose **Run as User**: you then have that person's menu, rights
-  and name.
+  be entered by "system". People sign in as themselves to work in it. For a test or
+  a problem there is **Run as User** (see [§2](#2-getting-started)).
 * An address of the other set opens your own start page, with a message. The
   server refuses System the application's data as well. Building, exporting and
   importing the application's catalogs is done from the system screens.
@@ -1298,9 +1302,9 @@ The settings available in the web edition are:
 | **Short Prompt** | The column heading in grids (defaults from the name). |
 | **Show Characters** | Width of the box in characters; the box is drawn slightly wider, so that capitals and most masks fit too. On the edit screen there is no maximum: a box ends at the edge of its row, so a very long field fills the row and stretches with the dialog. At the dialog's opening size a row shows about 106 characters. Build gives a new text field its Max Chars, unless the dictionary has a size for that column; a size already stored is never changed. When blank, the edit screen uses a size for the type of field: Max Chars, up to 60, for text (60 when there is no Max Chars, as in a calculated column), and 13 for a number, currency or colour. A field with a pick list that has a Link Replace Column shows that column, so when its own Show Characters is blank it takes the size of the replace column: that column's Show Characters, else its Max Chars, else the usual width of its type (up to 60). Grids and edit screens both do this. A memo or HTML field always has the full width; its height comes from **Rows** in the cell format. |
 | **Grid Width + Override Grid Width** | Separate, wider/narrower width for the grid column: with Override Grid Width ticked, the column is exactly Grid Width characters wide. Without it the grid sizes the column itself: numbers, currency, dates, times, check boxes, colours and pictures get a narrow width for their type (or Show Characters, when set), and text columns share the rest of the grid's width in proportion to their Show Characters (else their Max Chars). A column is never narrower than its heading. In the popup of a pick list, a text column is at most Grid Width characters wide when Override Grid Width is ticked, else at most Show Characters, else 50 (or its Max Chars when that is less). |
-| **Buddy** | Draw the field on the same line as the previous field (e.g. City / Region / Postal). A line holds up to 4 fields. They share its width by their Show Characters, and a very long field does not squeeze the others: each gets the size it needs or an equal share, whichever is smaller. |
+| **Buddy** | Draw the field on the same line as the previous field (e.g. City / Region / Postal). A line holds up to 4 fields, which line up with the fields of other lines: see *How fields line up* below. |
 | **Align Right** | Draw the field box on the right side of the edit screen. Prompt/text alignment inside the box follows the data type (numeric right, text left) independently. |
-| **Skip Lines Before** | Forces blank rows before the field, and breaks a buddy group. |
+| **Skip Lines Before** | Forces blank rows before the field, and breaks a buddy group: the field starts a new line, also when it is a buddy. Buddies after it join that new line. |
 | **Tab Page / Tab Order** | Which tab page the field is drawn on, and in what order. |
 | **Calculated** | The column is an expression, not a database column (see §9). |
 | **Whole-number columns** | A value with a decimal point is rejected at save with *"<Prompt> must be a whole number."* when the underlying database column is an integer type (Long/Small/Byte/BigInt) or a decimal without decimals, such as `decimal(3,0)` — the database would silently round it. Double, Single, Currency, and other Decimal columns accept decimals. |
@@ -1327,6 +1331,32 @@ The settings available in the web edition are:
 Numeric spin and input masks are set on the **cell format**, not on the field
 (see *Cell Formats*). A text input mask works in the edit screen, in the grid
 and in the filter boxes.
+
+### How fields line up
+
+Every page of an edit screen has four invisible columns of equal width. A field
+starts at the left edge of one of them, so the fields of different lines stand
+under each other. Where they start depends on how many fields are on the line:
+
+| Fields on the line | They start at column |
+|---|---|
+| 1 | 1 |
+| 2 | 1 and 3 (the middle) |
+| 3 | 1, 3 and 4 |
+| 4 | 1, 2, 3 and 4 |
+
+- **A field that needs more room gets more columns.** The line then uses the
+  first of these that fits: for 2 fields 1 and 4, or 1 and 2; for 3 fields 1, 2
+  and 4, or 1, 2 and 3. A field needs room for its Show Characters and for the
+  buttons beside its box. One column shows about 20 characters of text, two
+  about 50, and three about 75.
+- **When the fields do not fit in any of these**, the line does not use the
+  columns. The fields share its width by their Show Characters, and each gets
+  the size it needs or an equal share, whichever is smaller. To bring such a
+  line into the columns, lower the Show Characters of its longest field, or
+  clear Buddy to move a field to a line of its own.
+- **Align Right** puts the box at the right edge of its columns.
+- In a narrow window, as on a phone, the lines do not use the columns.
 
 ---
 
@@ -1827,13 +1857,36 @@ AM/PM, or 24-hour). When a time is *typed* - in a grid cell, an edit screen
 field or a filter - both `18:05` and `6:05 PM` are accepted (also `6:05 pm`
 and `6:05 p.m.`), in every time and date-time format, and the value is then
 shown in the field's own format. A time that cannot exist, such as `18:05 PM`
-or `25:00`, is refused. The date part of a date-time is typed the way the
-format shows it.
+or `25:00`, is refused.
 
-**Hints match the display.** The grey hint in a time or date-time box has the
-same shape as the values in that column: `h:mm tt` where times show as
-`9:08 AM` (en-US), `HH:mm` on a 24-hour locale, and for General Date the full
-`ddd, MMM dd, yyyy, h:mm:ss tt` (or its 24-hour, day-first form).
+**Dates can be typed in any common way.** The Cell Format decides how a date is
+*shown*; what you type does not have to look like it. When you leave the box, the
+date is shown in the field's own format. This works on edit screens, in grid
+cells, in filters and in the calendar window.
+
+| You type | Examples |
+|---|---|
+| Numbers, with `/`, `-`, `.` or blanks | `1/2/27`, `1-2-2027`, `1.2.27` |
+| The month as a word, whole or its first letters, in any order with the day | `jan 2 27`, `2 jan 2027`, `January 2, 2027` |
+| The year first, with 4 digits | `2027-01-02` |
+| With a time, in a date-time field | `1/2/27 3:15 pm`, `jan 2 27 15:15` |
+
+- The weekday is never needed. If you type it, it is ignored.
+- `1/2` is read in the order of the field's format when that is in numbers, so a
+  `dd/MM/yyyy` field always takes the day first. Otherwise the order is that of
+  the browser's region: January 2 in the United States, 1 February in Great
+  Britain.
+- The year is always needed. With 2 digits it follows the rule under *Two-digit
+  years*.
+- A date that does not exist is refused, and the text stays in the box until you
+  correct it. It is never read in another order.
+- A date-time typed without a time is at midnight.
+
+**The grey hint shows the easiest way to type.** A format that shows the month or
+the weekday as a word has the region's short date as its hint: `MM/dd/yyyy` for
+Long Date in the United States, and `MM/dd/yyyy h:mm:ss tt` for General Date. A
+format in numbers is its own hint. Times have the clock that the field shows:
+`h:mm tt` where times show as `9:08 AM`, `HH:mm` on a 24-hour clock.
 
 **What "blank" means.** The *(blank)* rows are a field with **no Cell Format at
 all**: a date field shows short date in the grid and filters but long date on
@@ -1899,11 +1952,10 @@ mask hides them, so the exported text communicates only the precision the grid
 shows. Excel keeps the typed value and uses a display format that hides those
 seconds without changing the value.
 
-**Two-digit years and invalid input.** The parsers try an ISO or engine date
-parse before the locale-aware parser, so ambiguous text may not follow the
-browser locale. Two-digit years use a sliding 100-year window centred on the
-current year (for 2026: 00-76 is 2000-2076, 77-99 is 1977-1999), and invalid
-dates are rejected rather than rolled into the next month.
+**Two-digit years and invalid input.** Two-digit years use a sliding 100-year
+window centred on the current year (for 2026: 00-76 is 2000-2076, 77-99 is
+1977-1999), and invalid dates are rejected rather than rolled into the next
+month.
 
 **Databases holding instant time — important warning.** Wall-clock treatment
 is not suitable for a database that stores instants — specific moments whose
@@ -2513,7 +2565,8 @@ collects the administrative actions:
 
   **Taking over catalogs from a new release.** An upgrade replaces AppMaker's own
   screens, never the catalogs of your application. To take over catalogs of a
-  newer sample application, such as Help Desk:
+  newer sample application, such as Help Desk, for a few of them (the install guide has
+  a script that replaces all of them):
 
   1. Make a new database from the `databases` folder of the release, and start
      AppMaker with it.
@@ -2554,7 +2607,8 @@ collects the administrative actions:
   line for MS SQL Server; scripts
   come from a file or are typed; errors are logged **per statement and
   execution continues** (the upgrade script of a release stops at the first
-  error instead), MS Access `DROP TABLE` errors ignored; leave the
+  error instead), MS Access `DROP TABLE` errors ignored; a script with a quote or a
+  comment that is never closed is not run at all, and the message gives the line; leave the
   **connection string** blank for this server's database or paste another to
   run the script against a **different database** — the normal transfer flow:
   generate from Access, then build the SQL Server/MySQL tables; the dialect
@@ -2571,6 +2625,28 @@ collects the administrative actions:
   available in any environment. A script can change or drop anything in the
   database, so make a backup first. Scripts can be created from any of the three
   databases — Access, SQL Server or MySQL — for any of the three targets.
+
+  **The boxes.** *Schema* drops a table and makes it again, so it is empty unless its
+  *data* is ticked too. The AppMaker tables have three parts, which can be ticked one by
+  one; the box above them ticks or clears all three.
+
+  | Box | Tables |
+  |---|---|
+  | **User Configuration** | `whUserConfig*`: the catalogs, cell formats, dictionary, toolbars, events and reports of your application |
+  | **System Configuration** | `whZSystem*`: the same for AppMaker's own screens, and which groups see them |
+  | **Groups, users and site** | `whGroup*`, the site names, and which groups see which catalog of your application |
+
+  The script does what is ticked and checks nothing: not whether it is the right database, and
+  not whether the application's tables are there.
+
+  **From a test database to the live one.** To take the work that you did on AppMaker's
+  screens to another database of the same application, tick **User Configuration** under
+  AppMaker schema and under AppMaker data, and clear all the other boxes. All the catalogs there are
+  replaced, and its users, rights and Application data stay. Both databases should have the
+  same AppMaker release, and the live one needs the application tables and columns that the
+  catalogs use. Back it up, run the script, and then run **Build Catalog Details**;
+  everybody signs in again. Give your groups access to new catalogs in **Security**
+  (section 18). To take only some catalogs, use **Export Catalogs**.
 
   **Table-name capitals on MySQL.** MySQL on Windows stores table names in
   lower case (its default setting, which cannot be changed after MySQL is
@@ -2589,6 +2665,10 @@ collects the administrative actions:
   all three targets. Currency and money columns become `decimal(19,4)`. A size
   the target cannot hold (more than 28 digits in Access, 38 in SQL Server) is
   written as a floating-point column, and the log says so.
+
+  **Fixed-length text columns** (`char`, `nchar`) become variable-length text. The spaces that
+  the database added at the end to fill the column are left out, also in the column's default.
+  Spaces in front stay, and so do spaces at the end of any other text column.
 
   **Column types read from MySQL.** Besides the types AppMaker itself creates
   (`int`, `tinyint(1)`, `varchar`, `datetime`, `longtext`, `double`,
